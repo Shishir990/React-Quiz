@@ -83,12 +83,12 @@
 .mq-dot.is-new { background: var(--status-new); }
 
 .mq-card {
-  --qc-surface: #111210;
-  --qc-surface-2: #181916;
-  --qc-border: #23251F;
+  --qc-surface: #1A1E1A; /* same as the dark sidebar, so cards stand out from the page */
+  --qc-surface-2: #222722;
+  --qc-border: #2C322C;
   --qc-text: #FAFAF5;
   --qc-text-2: #A3A69B;
-  --qc-text-3: #73766C;
+  --qc-text-3: #8A8E82;
   --qc-accent: var(--acc);
   --qc-accent-soft: rgba(var(--acc-rgb), 0.09);
 

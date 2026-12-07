@@ -9,19 +9,19 @@
 :root {
   --th-bg: #0C0D0C;
   --th-surface: #0C0D0C;
-  --th-surface-hover: #161816;
-  --th-edge: #1F221F;
-  --th-card: #121412;
-  --th-card-hover: #161916;
-  --th-card-2: #181B18;
-  --th-card-2-hover: #1F231F;
-  --th-card-sunk: #0E100E;
-  --th-card-edge: #262A26;
-  --th-border-strong: #353A35;
+  --th-surface-hover: #222722;
+  --th-edge: #2C322C;
+  --th-card: #1A1E1A; /* same as the sidebar: lighter than the page, so cards stand out */
+  --th-card-hover: #222722;
+  --th-card-2: #242924;
+  --th-card-2-hover: #2C322C;
+  --th-card-sunk: #121512;
+  --th-card-edge: #30362F;
+  --th-border-strong: #434A42;
   --th-on-dark: #F2F4EF;
   --th-on-dark-2: #C6CBC1;
   --th-on-dark-muted: #8C9286;
-  --th-faint: #5F655B;
+  --th-faint: #767C71;
   --th-deep: #1C2612;
   --th-lime: #BEF264;
   --th-glow: 0, 0, 0;

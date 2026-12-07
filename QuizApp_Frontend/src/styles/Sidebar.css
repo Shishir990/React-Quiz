@@ -40,6 +40,11 @@
   padding: 1.25rem 0.75rem 0.75rem;
   font-family: var(--font-display);
 }
+/* Dark mode: lighter than the page (both were #0C0D0C), so the sidebar stands out from it */
+html:not([data-theme='light']) .db-wrapper .db-sidebar {
+  background: #1A1E1A;
+  border-color: #2C322C;
+}
 /* No scrollbar: the sidebar still scrolls on short screens (wheel / trackpad / touch) */
 .db-wrapper .db-sidebar { scrollbar-width: none; }
 .db-wrapper .db-sidebar::-webkit-scrollbar { display: none; }

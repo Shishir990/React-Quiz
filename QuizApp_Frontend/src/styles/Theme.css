@@ -248,7 +248,7 @@ body,
 
 /* Podium steps fade into the canvas */
 .lb-step .lb-step-block {
-  background: linear-gradient(180deg, var(--th-card-2) 0%, rgba(18, 18, 18, 0.4) 100%);
+  background: linear-gradient(180deg, var(--th-card-2) 0%, rgba(26, 30, 26, 0.6) 100%);
   border-color: var(--th-card-edge);
 }
 .db-goal-track { stroke: var(--th-card-sunk); }

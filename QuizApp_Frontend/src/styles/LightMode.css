@@ -170,3 +170,29 @@
 @media (prefers-reduced-motion: reduce) {
   .theme-toggle svg { transition: none; }
 }
+
+/* ── Top bar in light mode: a solid white card floating level with the sidebar
+   (it was a tinted tab stuck to the top edge, which blended into the page) ── */
+[data-theme='light'] .db-navbar {
+  margin-top: 16px;
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  background: #FFFFFF;
+}
+[data-theme='light'] .db-navbar .db-search { background: #F1F5F9; border-color: #DCE3EB; }
+[data-theme='light'] .db-navbar .db-search:focus-within { background: #FFFFFF; border-color: var(--acc); }
+[data-theme='light'] .db-navbar .db-search-input::placeholder { color: #64748B; }
+[data-theme='light'] .db-navbar .db-navbar-role { color: #64748B; }
+/* The clock is information, not a button: plain text */
+[data-theme='light'] .db-navbar .db-clock { padding: 0 4px; border-color: transparent; background: transparent; }
+[data-theme='light'] .db-navbar .db-icon-btn:hover { background: #F1F5F9; transform: none; box-shadow: none; }
+
+/* Below desktop width, both modes: drop the clock and name so the avatar isn't pushed off the screen */
+.db-navbar .db-icon-btn { flex-shrink: 0; }
+@media (max-width: 1200px) {
+  .db-navbar .db-clock,
+  .db-navbar .db-navbar-user-info { display: none; }
+}
+@media (max-width: 560px) {
+  [data-theme='light'] .db-navbar { margin-top: 10px; }
+}
