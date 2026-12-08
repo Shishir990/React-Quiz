@@ -78,6 +78,12 @@ export const useProLocked = () => {
   return !!data?.enabled && !data.pro;
 };
 
+// The signed-in player's paid plan: 'Pro', 'Premium' or null
+export const usePlanName = () => {
+  const { data } = usePlan();
+  return data?.pro ? 'Pro' : data?.premium ? 'Premium' : null;
+};
+
 export const useMyAnalytics = () =>
   useQuery({
     queryKey: queryKeys.analytics,

@@ -2,9 +2,9 @@ import { useState, useEffect, useRef } from 'react';
 import { NavLink, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useQuiz } from '../../context/QuizContext';
 import { initialsOf } from '../../utils/format';
-import { Icon, ThemeToggle, Logo } from '../ui';
+import { Icon, ThemeToggle, Logo, PlanBadge } from '../ui';
 import NotificationBell from '../social/NotificationBell';
-import { useFriends } from '../../api/queries';
+import { useFriends, usePlanName } from '../../api/queries';
 import '../../styles/Dashboard.css';
 
 // Sidebar groups, each under a small heading
@@ -134,7 +134,7 @@ function LiveClock() {
   );
 }
 
-function UserMenu({ user, initials, onLogout }) {
+function UserMenu({ user, initials, plan, onLogout }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -159,10 +159,15 @@ function UserMenu({ user, initials, onLogout }) {
         aria-haspopup="menu"
         aria-expanded={open}
       >
-        <div className="db-avatar db-avatar-brand">{initials}</div>
+        <div className="db-avatar db-avatar-brand">
+          {initials}
+          {/* Small screens hide the name, so the avatar carries the sign */}
+          {plan && <span className="db-plan-dot" role="img" aria-label={`${plan} member`}><Icon name="star" size={9} /></span>}
+        </div>
         <div className="db-navbar-user-info">
           <p className="db-navbar-name">{user?.name || 'User'}</p>
-          <p className="db-navbar-role">{user?.role || 'player'}</p>
+          <PlanBadge plan={plan} />
+          {(!plan || user?.role === 'admin') && <p className="db-navbar-role">{user?.role || 'player'}</p>}
         </div>
         <Icon name="chevron" size={14} />
       </button>
@@ -170,7 +175,7 @@ function UserMenu({ user, initials, onLogout }) {
       {open && (
         <div className="db-dropdown" role="menu">
           <div className="db-dropdown-head">
-            <p className="db-dropdown-name">{user?.name || 'User'}</p>
+            <p className="db-dropdown-name">{user?.name || 'User'} <PlanBadge plan={plan} /></p>
             {user?.email && <p className="db-dropdown-email">{user.email}</p>}
           </div>
           <button className="db-dropdown-item db-dropdown-danger" role="menuitem" onClick={onLogout}>
@@ -206,6 +211,7 @@ export default function AppShell({ title, children }) {
   };
 
   const initials = initialsOf(user?.name);
+  const plan = usePlanName();
 
   // Friend requests waiting for an answer, shown on the Friends item
   const { data: friendLists } = useFriends({ enabled: !!user });
@@ -285,7 +291,7 @@ export default function AppShell({ title, children }) {
             <LiveClock />
             <ThemeToggle className="db-icon-btn" />
             <NotificationBell />
-            <UserMenu user={user} initials={initials} onLogout={handleLogout} />
+            <UserMenu user={user} initials={initials} plan={plan} onLogout={handleLogout} />
           </div>
         </header>
 

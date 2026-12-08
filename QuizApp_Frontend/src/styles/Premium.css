@@ -1,6 +1,6 @@
 /* ════ Premium page ════ (theme variables, so it follows light and dark mode) */
 
-.pr-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; max-width: 880px; }
+.pr-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; max-width: 880px; }
 .pr-plans .pr-plan { display: flex; flex-direction: column; gap: 16px; min-height: 440px; padding: 26px 24px; color: var(--th-on-dark-2); }
 
 /* A soft glow from the top corner on every card (the dark theme forces its own card look) */
@@ -56,3 +56,12 @@
   .pr-plans .pr-plan { min-height: 0; }
   .pr-plans .is-free { order: 1; }
 }
+
+/* The same cards in the landing page's pricing section */
+.pr-plans.lp-plans { max-width: none; margin-top: 32px; }
+.lp-plans .pr-plan { border: 1px solid var(--th-card-edge); border-radius: var(--radius-card, 16px); }
+.lp-plans .pr-name { font-size: 16px; }
+.lp-plans .pr-price { font-size: 32px; }
+.lp-plans .pr-list { font-size: 14px; }
+.lp .pr-fine a { text-decoration: underline; }
+.pr-plans.lp-plans .is-free { order: 0; } /* visitors see Free first, on phones too */

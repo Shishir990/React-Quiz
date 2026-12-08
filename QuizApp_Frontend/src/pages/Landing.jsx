@@ -1,16 +1,18 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuiz } from '../context/QuizContext';
-import { Icon, Logo } from '../components/ui';
+import { Icon, Logo, PlanBadge } from '../components/ui';
+import { FREE_FEATURES, PREMIUM_FEATURES, PRO_FEATURES } from '../utils/plans';
 import SiteFooter from '../components/layout/SiteFooter';
 import '../styles/Landing.css';
 import '../styles/Policy.css';
+import '../styles/Premium.css';
 
 const FEATURES = [
   { icon: 'clock', title: 'Timed quizzes', text: 'Every topic runs against the clock, so you practise recalling answers quickly, not just recognising them.' },
   { icon: 'play', title: 'Pick up where you left off', text: 'Unfinished quizzes are saved as you go and follow you to any device. Resume with the same questions and time left.' },
   { icon: 'check', title: 'Review every answer', text: 'After each quiz, see what you picked, the right answer and an explanation, question by question.' },
-  { icon: 'pie', title: 'Analytics that explain', text: 'With Premium: scores over time, accuracy by difficulty and your strongest topics, so you know what to practise next.' },
+  { icon: 'pie', title: 'Analytics that explain', plan: 'Premium', text: 'Scores over time, accuracy by difficulty and your strongest topics, so you know what to practise next.' },
   { icon: 'flame', title: 'Daily challenge and streaks', text: 'A new featured topic every day and a daily goal that turns short sessions into a habit.' },
   { icon: 'trophy', title: 'Leaderboard', text: 'Points come from your best score in each topic, so exploring new subjects counts more than replaying one.' },
 ];
@@ -37,6 +39,13 @@ const PREVIEW_NOTES = [
   { icon: 'play', who: 'Maya', text: 'invited you to a live game: Science', action: 'Join · K7Q2M', isNew: true, invite: true },
   { icon: 'userPlus', who: 'Leo', text: 'sent you a friend request', accept: true, isNew: true },
   { icon: 'userCheck', who: 'Sofia', text: 'accepted your friend request' },
+];
+
+// Prices shown here must match QuizApp_Backend/Utils/premium.js
+const PLANS = [
+  { id: 'free', name: 'Free', price: '₹0', period: 'forever', features: FREE_FEATURES },
+  { id: 'premium', name: 'Premium', price: '₹99', period: 'for 30 days', features: PREMIUM_FEATURES },
+  { id: 'pro', name: 'Pro', price: '₹199', period: 'for 30 days', features: PRO_FEATURES },
 ];
 
 const STEPS = [
@@ -91,7 +100,7 @@ export default function Landing() {
         {/* Hero */}
         <section className="lp-hero">
           <div className="lp-hero-copy">
-            <span className="lp-eyebrow">New: friends, invites and live notifications</span>
+            <span className="lp-eyebrow">New: Premium and Pro plans</span>
             <h1 className="lp-title">Quiz solo, or live with friends.</h1>
             <p className="lp-lead">
               Timed quizzes across many topics, progress that follows you between devices, and
@@ -241,7 +250,7 @@ export default function Landing() {
           </div>
 
           <div className="lp-live-copy">
-            <p className="lp-kicker">Friends, with Pro</p>
+            <p className="lp-kicker">Friends <PlanBadge plan="Pro" /></p>
             <h2 className="lp-h2">Bring your friends, get invited instantly</h2>
             <ul className="lp-live-points">
               {FRIEND_POINTS.map((p) => (
@@ -268,7 +277,7 @@ export default function Landing() {
             {FEATURES.map((f) => (
               <article key={f.title} className="lp-feature">
                 <span className="lp-feature-icon"><Icon name={f.icon} size={18} /></span>
-                <h3>{f.title}</h3>
+                <h3>{f.title} <PlanBadge plan={f.plan} /></h3>
                 <p>{f.text}</p>
               </article>
             ))}
@@ -294,23 +303,28 @@ export default function Landing() {
         <section className="lp-section" id="pricing">
           <p className="lp-kicker">Pricing</p>
           <h2 className="lp-h2">Free to play, from ₹99 for more</h2>
-          <div className="lp-features">
-            <article className="lp-feature">
-              <span className="lp-feature-icon"><Icon name="play" size={18} /></span>
-              <h3>Free: ₹0</h3>
-              <p>Every quiz, answer reviews, the leaderboard, and live games with up to 10 players.</p>
-            </article>
-            <article className="lp-feature">
-              <span className="lp-feature-icon"><Icon name="star" size={18} /></span>
-              <h3>Premium: ₹99 for 30 days</h3>
-              <p>Adds full analytics and live games with up to 50 players. One-time payment, no auto-renewal.</p>
-            </article>
-            <article className="lp-feature">
-              <span className="lp-feature-icon"><Icon name="userPlus" size={18} /></span>
-              <h3>Pro: ₹199 for 30 days</h3>
-              <p>Everything in Premium, plus finding players, adding friends and inviting them to games. One-time payment, no auto-renewal.</p>
-            </article>
+          <div className="pr-plans lp-plans">
+            {PLANS.map((p) => (
+              <article key={p.id} className={`db-panel pr-plan is-${p.id}`}>
+                <h3 className="pr-name">{p.id !== 'free' && <Icon name="star" size={14} />} {p.name}</h3>
+                <p className="pr-price">{p.price} <span>{p.period}</span></p>
+                <ul className="pr-list">
+                  {p.features.map((f) => <li key={f.title}><Icon name={f.icon} size={14} /> {f.title}</li>)}
+                </ul>
+                <div className="pr-actions">
+                  <Link
+                    to={!signedIn ? '/register' : p.id === 'free' ? home : '/premium'}
+                    className={`lp-btn ${p.id === 'free' ? 'is-ghost' : 'is-primary'}`}
+                  >
+                    {p.id === 'free' ? (signedIn ? 'Open dashboard' : 'Start free') : `Get ${p.name}`}
+                  </Link>
+                </div>
+              </article>
+            ))}
           </div>
+          <p className="pr-fine">
+            One-time payment, no auto-renewal · <Link to="/refunds">7-day refunds</Link>
+          </p>
         </section>
 
         {/* Closing call to action */}

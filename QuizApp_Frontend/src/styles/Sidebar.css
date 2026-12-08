@@ -143,3 +143,26 @@ html:not([data-theme='light']) .db-wrapper .db-sidebar {
   background: transparent;
   color: var(--sb-icon);
 }
+
+/* ── Paid plan sign next to the player's name (navbar and its menu) ── */
+.db-plan {
+  display: inline-flex; align-items: center; gap: 4px; flex: none;
+  padding: 0 7px; border-radius: 999px; border: 1px solid rgba(var(--acc-rgb), 0.55);
+  background: rgba(var(--acc-rgb), 0.12); color: var(--th-on-dark);
+  font-size: 10.5px; font-weight: 700; line-height: 17px; vertical-align: middle;
+}
+/* Pro is the filled version */
+.db-plan.is-pro { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+.db-plan svg { fill: currentColor; }
+.db-navbar .db-navbar-user .db-avatar { position: relative; overflow: visible; }
+.db-plan-dot {
+  position: absolute; right: -4px; bottom: -4px; display: none; place-items: center;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--th-on-dark); color: var(--th-bg);
+}
+.db-plan-dot svg { fill: currentColor; }
+/* The menu button's arrow flips when open and hides on phones; the star does neither */
+.db-navbar .db-navbar-user :is(.db-plan, .db-plan-dot) svg { display: block; transform: none; color: inherit; }
+@media (max-width: 1200px) {
+  .db-plan-dot { display: grid; }
+}

@@ -5,30 +5,9 @@ import { Icon } from '../components/ui';
 import { useQuiz } from '../context/QuizContext';
 import { usePlan, queryClient, queryKeys } from '../api/queries';
 import { createOrderApi, confirmOrderApi } from '../api/payments';
+import { FREE_FEATURES, PREMIUM_FEATURES, PRO_FEATURES } from '../utils/plans';
 import { openCheckout } from '../utils/razorpay';
 import '../styles/Premium.css';
-
-const FREE_FEATURES = [
-  { icon: 'check', title: 'Every quiz and topic' },
-  { icon: 'check', title: 'Review of every answer' },
-  { icon: 'check', title: 'Leaderboard and streaks' },
-  { icon: 'check', title: '10-player live games' },
-];
-
-const PREMIUM_FEATURES = [
-  { icon: 'check', title: 'Everything in Free' },
-  { icon: 'users', title: '50-player live games' },
-  { icon: 'results', title: 'Score trends' },
-  { icon: 'target', title: 'Strengths and weak spots' },
-  { icon: 'download', title: 'CSV export' },
-];
-
-const PRO_FEATURES = [
-  { icon: 'check', title: 'Everything in Premium' },
-  { icon: 'search', title: 'Search for players' },
-  { icon: 'userPlus', title: 'Add friends' },
-  { icon: 'mail', title: 'Invite friends to games' },
-];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const shortDay = (d) => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
