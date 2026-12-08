@@ -2,20 +2,22 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuiz } from '../context/QuizContext';
 import { Icon, Logo } from '../components/ui';
+import SiteFooter from '../components/layout/SiteFooter';
 import '../styles/Landing.css';
+import '../styles/Policy.css';
 
 const FEATURES = [
   { icon: 'clock', title: 'Timed quizzes', text: 'Every topic runs against the clock, so you practise recalling answers quickly, not just recognising them.' },
   { icon: 'play', title: 'Pick up where you left off', text: 'Unfinished quizzes are saved as you go and follow you to any device. Resume with the same questions and time left.' },
   { icon: 'check', title: 'Review every answer', text: 'After each quiz, see what you picked, the right answer and an explanation, question by question.' },
-  { icon: 'pie', title: 'Analytics that explain', text: 'Scores over time, accuracy by difficulty and your strongest topics, so you know what to practise next.' },
+  { icon: 'pie', title: 'Analytics that explain', text: 'With Premium: scores over time, accuracy by difficulty and your strongest topics, so you know what to practise next.' },
   { icon: 'flame', title: 'Daily challenge and streaks', text: 'A new featured topic every day and a daily goal that turns short sessions into a habit.' },
   { icon: 'trophy', title: 'Leaderboard', text: 'Points come from your best score in each topic, so exploring new subjects counts more than replaying one.' },
 ];
 
 // What "Play together" offers, shown next to the lobby picture
 const LIVE_POINTS = [
-  { icon: 'users', title: 'Host with a 5-letter code', text: 'Share the code or an invite link. Up to 50 players join from any device, no setup.' },
+  { icon: 'users', title: 'Host with a 5-letter code', text: 'Share the code or an invite link. Up to 10 players join from any device, or 50 with Premium.' },
   { icon: 'list', title: 'One at a time, or all at once', text: 'Reveal the answer after every question, or hand out the whole quiz like an exam with one timer.' },
   { icon: 'clock', title: 'Your timer', text: 'From 5 seconds a question to 3 hours for the whole game. Faster correct answers score more.' },
   { icon: 'edit', title: 'Write your own quizzes', text: 'Build a quiz in the editor or import it from a spreadsheet (CSV), then host it for friends, a class or a team.' },
@@ -71,6 +73,7 @@ export default function Landing() {
           <a href="#friends">Friends</a>
           <a href="#features">Features</a>
           <a href="#how">How it works</a>
+          <a href="#pricing">Pricing</a>
         </nav>
         <div className="lp-nav-actions">
           {signedIn ? (
@@ -287,6 +290,24 @@ export default function Landing() {
           </ol>
         </section>
 
+        {/* Pricing */}
+        <section className="lp-section" id="pricing">
+          <p className="lp-kicker">Pricing</p>
+          <h2 className="lp-h2">Free to play, ₹99 for more</h2>
+          <div className="lp-features">
+            <article className="lp-feature">
+              <span className="lp-feature-icon"><Icon name="play" size={18} /></span>
+              <h3>Free: ₹0</h3>
+              <p>Every quiz, answer reviews, the leaderboard, and live games with up to 10 players.</p>
+            </article>
+            <article className="lp-feature">
+              <span className="lp-feature-icon"><Icon name="star" size={18} /></span>
+              <h3>Premium: ₹99 for 30 days</h3>
+              <p>Adds full analytics and live games with up to 50 players. One-time payment, no auto-renewal.</p>
+            </article>
+          </div>
+        </section>
+
         {/* Closing call to action */}
         <section className="lp-cta">
           <div>
@@ -299,14 +320,7 @@ export default function Landing() {
         </section>
       </main>
 
-      <footer className="lp-footer">
-        <span>© {new Date().getFullYear()} Quizora</span>
-        <nav aria-label="Footer">
-          <Link to="/login">Sign in</Link>
-          <Link to="/register">Create account</Link>
-          <a href="/api/docs/">API docs</a>
-        </nav>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

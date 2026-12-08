@@ -1,0 +1,17 @@
+/* ════ Terms, privacy, refunds, contact ════ */
+
+.po { max-width: 720px; margin: 0 auto; padding: 40px 0 72px; font-size: 15px; line-height: 1.65; color: var(--th-on-dark-2); }
+.po h1 { margin: 0; font-size: clamp(28px, 4vw, 38px); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
+.po h2 { margin: 32px 0 8px; font-size: 19px; font-weight: 700; }
+.po p { margin: 12px 0; }
+.po .po-date { margin: 8px 0 24px; font-size: 13px; color: var(--th-on-dark-muted); }
+.po ul { margin: 12px 0; padding-left: 22px; list-style: disc; }
+.po li { margin: 6px 0; }
+.po strong { color: var(--th-on-dark); }
+.lp .po a { color: var(--th-on-dark); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+
+.po-contact { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 24px; margin: 20px 0; }
+.po-contact dt { color: var(--th-on-dark-muted); }
+.po-contact dd { margin: 0; }
+
+.lp-footer nav { flex-wrap: wrap; }

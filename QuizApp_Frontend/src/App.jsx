@@ -12,6 +12,7 @@ import Results from './pages/Results';
 import ResultDetail from './pages/ResultDetail';
 import Leaderboard from './pages/Leaderboard';
 import Analytics from './pages/Analytics';
+import { Terms, Privacy, Refunds, Contact } from './pages/Policy';
 import Premium from './pages/Premium';
 import Settings from './pages/Settings';
 import Live from './pages/Live';
@@ -47,6 +48,10 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/confirm-email" element={<ConfirmEmail />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/refunds" element={<Refunds />} />
+          <Route path="/contact" element={<Contact />} />
 
           <Route
             path="/dashboard"

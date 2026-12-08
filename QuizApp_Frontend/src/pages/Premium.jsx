@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import AppShell from '../components/layout/AppShell';
 import { Icon } from '../components/ui';
 import { useQuiz } from '../context/QuizContext';
@@ -105,7 +105,7 @@ export default function Premium() {
                   : step === 'paying' ? 'Opening payment…'
                     : plan.premium ? `Add ${plan.days} days for ${price(plan)}` : `Get Premium for ${price(plan)}`}
               </button>
-              <p className="db-section-sub">One-time payment, no auto-renewal. Paid securely through Razorpay.</p>
+              <p className="db-section-sub">One-time payment, no auto-renewal. Paid securely through Razorpay. <Link to="/refunds">7-day refunds</Link> · <Link to="/terms">Terms</Link></p>
             </>
           ) : (
             <p className="pr-note">Payments aren’t available yet, so nothing is locked.</p>

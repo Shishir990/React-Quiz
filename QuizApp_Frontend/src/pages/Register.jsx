@@ -165,6 +165,9 @@ export default function Register() {
       <GoogleButton text="signup_with" onError={setError} />
 
       <p className="au-switch">
+        By signing up, you agree to our <Link to="/terms">terms</Link> and <Link to="/privacy">privacy policy</Link>.
+      </p>
+      <p className="au-switch">
         Already have an account? <Link to="/login">Sign in</Link>
       </p>
     </AuthLayout>
