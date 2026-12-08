@@ -48,6 +48,8 @@ tags:
     description: Quizzes players write themselves to host as live games. Each player only sees their own.
   - name: Live
     description: Live multiplayer games (they run on a separate Socket.IO server, QuizApp_Live) and the history of past games
+  - name: Payments
+    description: Buying Premium through Razorpay
   - name: Friends
     description: Finding players, friend requests and inviting friends to live games
   - name: Notifications
@@ -776,6 +778,138 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '500': { $ref: '#/components/responses/ServerError' }
 
+  # ── Payments ──────────────────────────────────────────
+  /api/payments/plan:
+    get:
+      tags: [Payments]
+      summary: Premium's price, and whether I have it
+      responses:
+        '200':
+          description: The plan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  amount: { type: integer, description: In paise, example: 9900 }
+                  currency: { type: string, example: INR }
+                  days: { type: integer, example: 30 }
+                  enabled: { type: boolean, description: False until Razorpay keys are set }
+                  testMode: { type: boolean }
+                  premium: { type: boolean }
+                  premiumUntil: { type: string, format: date-time, nullable: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/payments/order:
+    post:
+      tags: [Payments]
+      summary: Start buying Premium
+      description: Creates a Razorpay order for the browser's Checkout window. The price is set by the server.
+      responses:
+        '201':
+          description: The order
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  orderId: { type: string }
+                  amount: { type: integer }
+                  currency: { type: string }
+                  keyId: { type: string, description: Razorpay public key id }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/ServerError' }
+        '429':
+          description: Too many attempts
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+        '503':
+          description: Payments are not set up
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+
+  /api/payments/confirm:
+    post:
+      tags: [Payments]
+      summary: Check whether my order was paid
+      description: Asks Razorpay, and starts Premium if the payment was captured. Safe to repeat.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [orderId]
+              properties:
+                orderId: { type: string }
+      responses:
+        '200':
+          description: The result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  paid: { type: boolean }
+        '400':
+          description: orderId is missing
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/ServerError' }
+        '404':
+          description: Not one of my orders
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+        '503':
+          description: Payments are not set up
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+
+  /api/payments/webhook:
+    post:
+      tags: [Payments]
+      summary: Payment events from Razorpay
+      description: Called by Razorpay only. The raw body must be signed with `RAZORPAY_WEBHOOK_SECRET`.
+      security: []
+      parameters:
+        - name: X-Razorpay-Signature
+          in: header
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200':
+          description: Received
+          content:
+            application/json:
+              schema: { type: object, properties: { ok: { type: boolean } } }
+        '400':
+          description: Invalid signature
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+        '500': { $ref: '#/components/responses/ServerError' }
+        '503':
+          description: The webhook secret is not set
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+
   # ── Live ──────────────────────────────────────────────
   /api/live/ticket:
     post:
@@ -1064,7 +1198,7 @@ paths:
     get:
       tags: [Results]
       summary: My attempts, shaped for the analytics charts
-      description: Oldest first, up to 1000, with answer counts and accuracy by difficulty.
+      description: Oldest first, up to 1000, with answer counts and accuracy by difficulty. Needs Premium once payments are set up.
       responses:
         '200':
           description: One entry per attempt
@@ -1074,6 +1208,11 @@ paths:
                 type: array
                 items: { $ref: '#/components/schemas/AnalyticsAttempt' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: Premium is needed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
         '500': { $ref: '#/components/responses/ServerError' }
 
   /api/results/leaderboard:
@@ -1981,6 +2120,7 @@ components:
         role: { type: string, enum: [admin, player] }
         avatar: { type: string }
         isActive: { type: boolean }
+        premiumUntil: { type: string, format: date-time }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
     PublicUser:

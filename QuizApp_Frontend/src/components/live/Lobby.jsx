@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Icon } from '../ui';
 import Scoreboard from './Scoreboard';
 import InviteFriends from './InviteFriends';
@@ -65,9 +66,14 @@ export default function Lobby({ room, myId, onStart, offline, invited, onInvited
         <section className="db-panel lv-card">
           <div className="lv-card-head">
             <h2 className="db-section-title">Players</h2>
-            <span className="db-pill">{room.players.length}</span>
+            <span className="db-pill">{room.players.length}{room.maxPlayers ? ` / ${room.maxPlayers}` : ''}</span>
           </div>
           <Scoreboard players={room.players} myId={myId} mode="lobby" />
+          {room.isHost && room.canUpgrade && room.players.length >= room.maxPlayers && (
+            <p className="db-section-sub lv-hint">
+              Room full. With <Link to="/premium">Premium</Link>, new games you host fit 50 players.
+            </p>
+          )}
         </section>
         <InviteFriends room={room} invited={invited} onInvited={onInvited} />
       </div>

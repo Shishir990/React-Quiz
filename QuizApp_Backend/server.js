@@ -54,6 +54,11 @@ app.use(cors({
   credentials: true, // sign-in lives in cookies
 }));
 
+// Razorpay's webhook: needs the raw body, so it goes before the JSON parser. It carries
+// its own signature instead of a sign-in cookie, so the CSRF check doesn't apply either.
+app.post('/api/payments/webhook', express.raw({ type: 'application/json', limit: '1mb' }),
+  require('./Controllers/paymentController').webhook);
+
 // 1mb leaves room for bulk question imports (up to 500 rows)
 app.use(express.json({ limit: '1mb' }));
 // Sign-in cookies, and the CSRF check every data-changing request must pass
@@ -128,6 +133,7 @@ app.use('/api/user-quizzes', require('./Routes/userQuizRoutes'));
 app.use('/api/users',      require('./Routes/userRoutes'));
 app.use('/api/friends',    require('./Routes/friendRoutes'));
 app.use('/api/notifications', require('./Routes/notificationRoutes'));
+app.use('/api/payments',   require('./Routes/paymentRoutes'));
 
 // 404 handler
 app.use((req, res) => {

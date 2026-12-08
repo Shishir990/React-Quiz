@@ -8,6 +8,7 @@ import { getSessionsApi } from './auth';
 import { listUserQuizzesApi, getUserQuizApi } from './userQuizzes';
 import { getPastGamesApi, getPastGameApi } from './live';
 import { getFriendsApi, getNotificationsApi, searchUsersApi } from './social';
+import { getPlanApi } from './payments';
 
 export { queryClient };
 
@@ -28,6 +29,7 @@ export const queryKeys = {
   friends: ['friends'],
   userSearch: (q) => ['friends', 'search', q],
   notifications: ['notifications'],
+  plan: ['payments', 'plan'],
 };
 
 // authFetch resolves with the server's error body instead of throwing,
@@ -65,6 +67,9 @@ export const useMyResults = () =>
     queryKey: queryKeys.myResults,
     queryFn: async () => expect(await getMyResultsApi(), Array.isArray, 'Could not load your results.'),
   });
+
+// Premium's price, and whether the signed-in player has it
+export const usePlan = () => useQuery({ queryKey: queryKeys.plan, queryFn: getPlanApi });
 
 export const useMyAnalytics = () =>
   useQuery({

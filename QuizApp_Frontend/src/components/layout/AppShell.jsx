@@ -31,6 +31,7 @@ const NAV_GROUPS = [
     label: 'Account',
     items: [
       { label: 'Admin console', icon: 'shield', to: '/admin', adminOnly: true },
+      { label: 'Premium', icon: 'star', to: '/premium' },
       { label: 'Settings', icon: 'settings', to: '/settings' },
     ],
   },

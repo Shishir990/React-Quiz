@@ -1,0 +1,22 @@
+/* ════ Premium page ════ (theme variables, so it follows light and dark mode) */
+
+.pr-card { max-width: 520px; display: flex; flex-direction: column; gap: 16px; color: var(--th-on-dark-2); }
+
+.pr-price { font-size: 34px; font-weight: 700; line-height: 1.1; color: var(--th-on-dark); }
+.pr-price span { font-size: 14px; font-weight: 500; color: var(--th-on-dark-muted); }
+
+.pr-status { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; color: var(--th-on-dark); }
+.pr-status + .db-section-sub { margin-top: -10px; }
+
+.pr-perks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.pr-perks li { display: flex; gap: 12px; align-items: flex-start; }
+.pr-perks strong { font-size: 14px; color: var(--th-on-dark); }
+.pr-perks p { margin: 2px 0 0; font-size: 13px; color: var(--th-on-dark-muted); }
+.pr-perk-icon {
+  flex: none; display: grid; place-items: center;
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--th-pill); color: var(--th-pill-text);
+}
+
+.pr-note { margin: 0; padding: 10px 12px; border-radius: 10px; font-size: 13px; background: rgba(var(--acc-rgb, 16, 185, 129), 0.12); color: var(--th-on-dark); }
+.pr-buy { justify-content: center; width: 100%; }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useMyAnalytics } from '../api/queries';
+import { useMyAnalytics, usePlan } from '../api/queries';
 import AppShell from '../components/layout/AppShell';
 import { formatDuration, plural } from '../utils/format';
 import { avg, pct, sum } from '../utils/stats';
@@ -33,7 +33,31 @@ const SCORE_BUCKETS = [
 
 const TREND_LIMIT = 30;
 
+// Analytics is a Premium feature. The API refuses everyone else too; this shows why.
+// If the plan can't be loaded, the charts are tried anyway and the API decides.
 export default function Analytics() {
+  const plan = usePlan();
+  if (plan.isPending) return <AppShell title="Analytics"><div className="db-panel an-skeleton" /></AppShell>;
+  return plan.data?.enabled && !plan.data.premium ? <AnalyticsLocked /> : <AnalyticsCharts />;
+}
+
+function AnalyticsLocked() {
+  const navigate = useNavigate();
+  return (
+    <AppShell title="Analytics">
+      <section className="db-panel db-empty">
+        <span className="db-empty-icon" aria-hidden="true">📊</span>
+        <p className="db-empty-title">Analytics is part of Premium</p>
+        <p className="db-empty-text">See your score trends, strongest categories and accuracy by difficulty. Your past quizzes are already counted.</p>
+        <button className="db-btn-light" onClick={() => navigate('/premium')}>
+          See Premium <Icon name="arrow" size={15} />
+        </button>
+      </section>
+    </AppShell>
+  );
+}
+
+function AnalyticsCharts() {
   const navigate = useNavigate();
   const analyticsQuery = useMyAnalytics();
   const results = analyticsQuery.data ?? [];

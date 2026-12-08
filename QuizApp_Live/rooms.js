@@ -7,7 +7,12 @@
 // - exam: every question at once and one deadline; players answer in any order, can
 //   change answers until they submit, and see the answers when the game ends
 const mongoose = require('mongoose');
-const { Category, Question, UserQuiz, Result, LiveGame } = require('./models');
+const { User, Category, Question, UserQuiz, Result, LiveGame } = require('./models');
+
+const clamp = (n, min, max, fallback) => {
+  const v = Math.round(Number(n));
+  return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
+};
 
 const LIMITS = {
   MIN_QUESTIONS: 3,
@@ -19,6 +24,8 @@ const LIMITS = {
   MAX_CUSTOM_QUESTIONS: 50,   // a player's own quiz is played in full (the builder allows 50)
   MAX_PLAYERS: 50,
 };
+// Players a host without Premium can have (FREE_MAX_PLAYERS). Unset: no difference.
+const FREE_MAX_PLAYERS = clamp(process.env.FREE_MAX_PLAYERS, 2, LIMITS.MAX_PLAYERS, LIMITS.MAX_PLAYERS);
 const MODES = ['sync', 'exam'];
 const EXAM_POINTS = 1000;                    // per correct answer; ties go to the faster finisher
 const EXAM_BROADCAST_MS = 300;               // answer counts in an exam are sent at most this often
@@ -42,11 +49,6 @@ class GameError extends Error {
     this.expose = true;
   }
 }
-
-const clamp = (n, min, max, fallback) => {
-  const v = Math.round(Number(n));
-  return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
-};
 
 function newCode() {
   for (;;) {
@@ -128,6 +130,8 @@ function snapshot(room, userId) {
     seconds: room.seconds,
     totalSeconds: room.totalSeconds,
     total: room.questions.length,
+    maxPlayers: room.maxPlayers,
+    canUpgrade: room.maxPlayers < LIMITS.MAX_PLAYERS, // Premium hosts get more
     index: room.index,
     serverNow: Date.now(),
     endsAt: room.status === 'question' || exam ? room.endsAt : null,
@@ -444,6 +448,14 @@ async function customQuestions(quizId, userId) {
   return { source: { id: String(quiz._id), name: quiz.title }, questions, custom: true };
 }
 
+// How many players this host's room can hold. Read when the room is made, so
+// Premium bought a moment ago counts.
+async function playerLimit(userId) {
+  if (FREE_MAX_PLAYERS === LIMITS.MAX_PLAYERS) return LIMITS.MAX_PLAYERS;
+  const host = await User.findById(userId).select('premiumUntil').lean();
+  return host?.premiumUntil > new Date() ? LIMITS.MAX_PLAYERS : FREE_MAX_PLAYERS;
+}
+
 async function create(io, socket, payload) {
   const user = socket.data.user;
   const mode = MODES.includes(payload.mode) ? payload.mode : 'sync';
@@ -458,8 +470,11 @@ async function create(io, socket, payload) {
       Math.max(LIMITS.MIN_EXAM_SECONDS, questions.length * 30))
     : null;
 
+  const maxPlayers = await playerLimit(user.id);
+
   const room = {
     code: newCode(),
+    maxPlayers,
     hostId: user.id,
     hostName: user.name,
     // `category` is what the game is played from: a shared category, or the host's own quiz
@@ -496,7 +511,7 @@ function join(io, socket, payload) {
   if (!room.players.has(user.id)) {
     // Newcomers only in the lobby; players already in the game can always come back
     if (room.status !== 'lobby') throw new GameError('This game has already started.');
-    if (room.players.size >= LIMITS.MAX_PLAYERS) throw new GameError('This game is full.');
+    if (room.players.size >= room.maxPlayers) throw new GameError('This game is full.');
     room.players.set(user.id, { id: user.id, name: user.name, answers: [], sockets: new Set(), joinedAt: Date.now() });
   }
   addSocket(io, room, user, socket);

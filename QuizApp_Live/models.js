@@ -8,6 +8,7 @@ const { ObjectId } = mongoose.Schema.Types;
 const User = mongoose.model('User', new mongoose.Schema({
   name: String,
   isActive: { type: Boolean, default: true },
+  premiumUntil: Date,
   tokenVersion: { type: Number, default: 0 },
 }, { strict: false }));
 

@@ -12,6 +12,7 @@ import Results from './pages/Results';
 import ResultDetail from './pages/ResultDetail';
 import Leaderboard from './pages/Leaderboard';
 import Analytics from './pages/Analytics';
+import Premium from './pages/Premium';
 import Settings from './pages/Settings';
 import Live from './pages/Live';
 import LiveHistory from './pages/LiveHistory';
@@ -84,6 +85,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <ResultDetail />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/premium"
+            element={
+              <ProtectedRoute>
+                <Premium />
               </ProtectedRoute>
             }
           />

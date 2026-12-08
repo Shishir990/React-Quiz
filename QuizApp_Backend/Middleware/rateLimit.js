@@ -70,3 +70,15 @@ exports.inviteLimiter = limiter({
   minutes: 10, max: 30,
   message: 'Too many invites. Please wait a few minutes and try again.',
 });
+
+// Each order is created at Razorpay too
+exports.orderLimiter = limiter({
+  minutes: 15, max: 20,
+  message: 'Too many payment attempts. Please wait 15 minutes and try again.',
+});
+
+// The Premium page asks a few times per payment
+exports.confirmLimiter = limiter({
+  minutes: 15, max: 100,
+  message: 'Too many requests. Please wait a few minutes.',
+});
