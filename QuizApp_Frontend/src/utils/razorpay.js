@@ -20,7 +20,7 @@ function loadScript() {
 
 // Opens the window; resolves when it closes: true if the browser saw a payment succeed.
 // Only a hint: the server checks with Razorpay itself.
-export async function openCheckout({ orderId, amount, currency, keyId }, user) {
+export async function openCheckout({ orderId, amount, currency, keyId, planName }, user) {
   await loadScript();
   return new Promise((resolve) => {
     new window.Razorpay({
@@ -29,7 +29,7 @@ export async function openCheckout({ orderId, amount, currency, keyId }, user) {
       amount,
       currency,
       name: 'Quizora',
-      description: 'Quizora Premium',
+      description: `Quizora ${planName}`,
       prefill: { name: user?.name, email: user?.email },
       theme: { color: '#059669' },
       handler: () => resolve(true),

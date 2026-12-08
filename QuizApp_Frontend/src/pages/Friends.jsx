@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import AppShell from '../components/layout/AppShell';
 import { Icon } from '../components/ui';
 import { PlayerAvatar } from '../components/leaderboard/PlayerAvatar';
-import { useFriends, useUserSearch } from '../api/queries';
+import { useFriends, useUserSearch, useProLocked } from '../api/queries';
+import ProUpsell from '../components/social/ProUpsell';
 import { useFriendActions } from '../components/social/useFriendActions';
 import { shortTimeAgo, shortDate } from '../utils/format';
 import '../styles/Dashboard.css';
@@ -15,6 +16,7 @@ export default function Friends() {
   const navigate = useNavigate();
   const { data, isLoading, isError, error, refetch } = useFriends();
   const actions = useFriendActions();
+  const proLocked = useProLocked();
   const [message, setMessage] = useState(null); // { text, type }
 
   // Results of an action, shown above the lists
@@ -46,7 +48,12 @@ export default function Friends() {
 
       <div className="fr-grid">
         <div className="fr-col">
-          <FindPlayers actions={actions} report={report} />
+          {proLocked ? (
+            <section className="db-panel fr-panel">
+              <div className="fr-panel-head"><h2 className="db-section-title">Find players</h2></div>
+              <ProUpsell text="With Pro you can search for players, add them as friends and invite them to live games. You can still accept requests and join games you're invited to." />
+            </section>
+          ) : <FindPlayers actions={actions} report={report} />}
 
           {incoming.length > 0 && (
             <section className="db-panel fr-panel">
@@ -119,13 +126,15 @@ export default function Friends() {
             <div className="fr-empty">
               <span className="fr-empty-icon"><Icon name="users" size={22} /></span>
               <p className="fr-empty-title">No friends yet</p>
-              <p>Search for players by name and send them a request. Once they accept, you can invite them to live games.</p>
+              <p>{proLocked
+                ? 'Friend requests you accept will show up here.'
+                : 'Search for players by name and send them a request. Once they accept, you can invite them to live games.'}</p>
             </div>
           )}
           {friends.length > 0 && (
             <ul className="fr-list">
               {friends.map((f) => (
-                <FriendRow key={f.id} friend={f} busy={actions.busy[f.id]} onPlay={() => playWith(f)}
+                <FriendRow key={f.id} friend={f} busy={actions.busy[f.id]} onPlay={proLocked ? null : () => playWith(f)}
                   onRemove={async () => report(await actions.remove(f.id), `${f.name} was removed from your friends.`)} />
               ))}
             </ul>
@@ -239,9 +248,11 @@ function FriendRow({ friend, busy, onPlay, onRemove }) {
         </div>
       ) : (
         <div className="fr-row-actions">
-          <button className="db-btn-light fr-btn" onClick={onPlay} title={`Host a live game and invite ${friend.name}`}>
-            <Icon name="play" size={13} /> Play
-          </button>
+          {onPlay && (
+            <button className="db-btn-light fr-btn" onClick={onPlay} title={`Host a live game and invite ${friend.name}`}>
+              <Icon name="play" size={13} /> Play
+            </button>
+          )}
           <button className="db-icon-btn fr-more" onClick={() => setConfirming(true)} aria-label={`Remove ${friend.name}`} title="Remove friend">
             <Icon name="trash" size={15} />
           </button>

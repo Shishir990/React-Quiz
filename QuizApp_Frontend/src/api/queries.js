@@ -68,8 +68,15 @@ export const useMyResults = () =>
     queryFn: async () => expect(await getMyResultsApi(), Array.isArray, 'Could not load your results.'),
   });
 
-// Premium's price, and whether the signed-in player has it
+// Plan prices, and which plan the signed-in player has
 export const usePlan = () => useQuery({ queryKey: queryKeys.plan, queryFn: getPlanApi });
+
+// Finding and inviting friends needs Pro (the API refuses everyone else too). Until the
+// plan is known, or if it can't be loaded, nothing is hidden and the API decides.
+export const useProLocked = () => {
+  const { data } = usePlan();
+  return !!data?.enabled && !data.pro;
+};
 
 export const useMyAnalytics = () =>
   useQuery({

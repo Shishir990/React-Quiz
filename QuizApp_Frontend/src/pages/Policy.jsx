@@ -41,7 +41,7 @@ function PolicyPage({ title, dated = true, children }) {
 export function Terms() {
   return (
     <PolicyPage title="Terms and conditions">
-      <p>These terms apply when you use Quizora, a quiz website run by an individual in {LOCATION}. By creating an account or buying Premium, you agree to them.</p>
+      <p>These terms apply when you use Quizora, a quiz website run by an individual in {LOCATION}. By creating an account or buying a plan, you agree to them.</p>
 
       <h2>Your account</h2>
       <ul>
@@ -62,10 +62,12 @@ export function Terms() {
       <h2>Quizzes you write</h2>
       <p>They stay yours. You allow us to store them and show them to the players in games you host.</p>
 
-      <h2>Premium</h2>
+      <h2>Premium and Pro</h2>
       <ul>
         <li>Solo quizzes are free. Premium costs ₹99 for 30 days and adds full analytics and live games of up to 50 players.</li>
-        <li>It is a one-time payment. It does not renew by itself, and buying again adds 30 days.</li>
+        <li>Pro costs ₹199 for 30 days. It includes Premium and adds searching for players, sending friend requests and inviting friends to games. Anyone can accept requests and join games.</li>
+        <li>If you buy Pro while you have Premium, your remaining Premium days are kept for after Pro ends.</li>
+        <li>Each is a one-time payment. Plans don’t renew by themselves, and buying again adds 30 days.</li>
         <li>If the price changes, it won’t affect days you have already bought.</li>
         <li>Payments are handled by Razorpay. Refunds follow our <Link to="/refunds">refund policy</Link>.</li>
       </ul>
@@ -96,7 +98,7 @@ export function Privacy() {
       </ul>
 
       <h2>Why we use it</h2>
-      <p>To sign you in, run quizzes and games, show your progress, provide Premium, send account emails such as password resets, prevent abuse and fix errors.</p>
+      <p>To sign you in, run quizzes and games, show your progress, provide paid plans, send account emails such as password resets, prevent abuse and fix errors.</p>
 
       <h2>What other players see</h2>
       <p>Your name and scores on the leaderboard and in live games, and your name in player search. Never your email.</p>
@@ -137,22 +139,22 @@ export function Refunds() {
   return (
     <PolicyPage title="Refund and cancellation policy">
       <h2>7-day refunds</h2>
-      <p>Not happy with Premium? Ask within <strong>7 days of paying</strong> for a full refund. You don’t need to give a reason.</p>
+      <p>Not happy with Premium or Pro? Ask within <strong>7 days of paying</strong> for a full refund. You don’t need to give a reason.</p>
 
       <h2>How to ask</h2>
       <p>Write to <Email /> from your account’s email address, with the payment date and, if you have it, the Razorpay payment ID (it starts with “pay_”).</p>
 
       <h2>When the money arrives</h2>
-      <p>Refunds go back to the way you paid, usually 5 to 7 working days after we approve them. Your bank may take a little longer. The Premium days from that payment end.</p>
+      <p>Refunds go back to the way you paid, usually 5 to 7 working days after we approve them. Your bank may take a little longer. The days from that payment end.</p>
 
       <h2>Payment problems</h2>
-      <p>If you were charged twice, or paid but didn’t get Premium, write to us at any time, even after 7 days. We’ll fix it or refund you.</p>
+      <p>If you were charged twice, or paid but didn’t get your plan, write to us at any time, even after 7 days. We’ll fix it or refund you.</p>
 
       <h2>Cancelling</h2>
-      <p>There is nothing to cancel: Premium is a one-time payment and ends by itself after 30 days.</p>
+      <p>There is nothing to cancel: Premium and Pro are one-time payments and end by themselves after 30 days.</p>
 
       <h2>Delivery</h2>
-      <p>Premium is digital, so nothing is shipped. It normally starts within a few minutes of paying.</p>
+      <p>Premium and Pro are digital, so nothing is shipped. They normally start within a few minutes of paying.</p>
     </PolicyPage>
   );
 }

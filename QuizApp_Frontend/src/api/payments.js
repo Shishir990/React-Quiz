@@ -11,5 +11,5 @@ async function request(path, options = {}) {
 const post = (path, body) => request(path, { method: 'POST', body: JSON.stringify(body || {}) });
 
 export const getPlanApi = () => request('/payments/plan');
-export const createOrderApi = () => post('/payments/order');
+export const createOrderApi = (plan) => post('/payments/order', { plan });
 export const confirmOrderApi = (orderId) => post('/payments/confirm', { orderId });

@@ -4,7 +4,7 @@ const connectDB = require('../Config/db');
 const Payment = require('../Models/Payment');
 const User = require('../Models/Users');
 const serverError = require('../Utils/serverError');
-const { PLAN, paymentsEnabled, isPremium } = require('../Utils/premium');
+const { CURRENCY, DAYS, PLANS, paymentsEnabled, isPremium, isPro } = require('../Utils/premium');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -19,11 +19,11 @@ const asError = (err) => (err instanceof Error ? err
 
 const unavailable = (res) => res.status(503).json({ message: 'Payments are not available right now.' });
 
-// Gives the Premium days for a captured Razorpay payment. Both the webhook and
+// Gives the plan's days for a captured Razorpay payment. Both the webhook and
 // confirm() call this, possibly at once and more than once: only the call that moves
 // the order from 'created' to 'paid' adds days. The transaction keeps the two writes
-// together, so a crash can't mark an order paid without giving Premium.
-async function grantPremium({ id, order_id: orderId, amount, currency }) {
+// together, so a crash can't mark an order paid without giving the plan.
+async function grantPlan({ id, order_id: orderId, amount, currency }) {
   await mongoose.connection.transaction(async (session) => {
     const payment = await Payment.findOneAndUpdate(
       { orderId, status: 'created', amount, currency },
@@ -31,33 +31,46 @@ async function grantPremium({ id, order_id: orderId, amount, currency }) {
       { session, returnDocument: 'after' },
     );
     if (!payment) return; // already given, or not one of our orders
-    // Buying again early adds to the days left
+    // Buying again early adds to the days left. Pro includes Premium, so it extends both:
+    // Premium days already paid for are kept for after Pro ends.
+    const extend = (field) => ({ $add: [{ $max: [field, '$$NOW'] }, payment.days * DAY_MS] });
     await User.updateOne(
       { _id: payment.user },
-      [{ $set: { premiumUntil: { $add: [{ $max: ['$premiumUntil', '$$NOW'] }, payment.days * DAY_MS] } } }],
+      [{ $set: {
+        premiumUntil: extend('$premiumUntil'),
+        ...(payment.plan === 'pro' ? { proUntil: extend('$proUntil') } : {}),
+      } }],
       { session, updatePipeline: true },
     );
   });
 }
 
-// GET /api/payments/plan: the price, and whether I have Premium
+// GET /api/payments/plan: the prices, and which plan I have
 exports.plan = (req, res) => {
   res.json({
-    ...PLAN,
+    currency: CURRENCY,
+    days: DAYS,
+    plans: PLANS,
+    amount: PLANS.premium.amount, // for pages opened before Pro existed
     enabled: paymentsEnabled(),
     testMode: (process.env.RAZORPAY_KEY_ID || '').startsWith('rzp_test_'),
     premium: isPremium(req.user),
     premiumUntil: req.user.premiumUntil || null,
+    pro: isPro(req.user),
+    proUntil: req.user.proUntil || null,
   });
 };
 
-// POST /api/payments/order: start a purchase
+// POST /api/payments/order { plan: 'premium' | 'pro' }: start a purchase
 exports.createOrder = async (req, res) => {
   if (!paymentsEnabled()) return unavailable(res);
   try {
-    const { amount, currency, days } = PLAN;
+    const plan = req.body?.plan ?? 'premium';
+    if (typeof plan !== 'string' || !Object.hasOwn(PLANS, plan)) return res.status(400).json({ message: 'Unknown plan' });
+    const { amount } = PLANS[plan];
+    const currency = CURRENCY;
     const order = await razorpay().orders.create({ amount, currency });
-    await Payment.create({ user: req.user._id, orderId: order.id, amount, currency, days });
+    await Payment.create({ user: req.user._id, orderId: order.id, plan, amount, currency, days: DAYS });
     res.status(201).json({ orderId: order.id, amount, currency, keyId: process.env.RAZORPAY_KEY_ID });
   } catch (err) {
     serverError(req, res, asError(err));
@@ -65,7 +78,7 @@ exports.createOrder = async (req, res) => {
 };
 
 // POST /api/payments/confirm { orderId }: the browser says it paid. Its word isn't
-// trusted: we ask Razorpay. This makes Premium start at once; the webhook covers
+// trusted: we ask Razorpay. This makes the plan start at once; the webhook covers
 // players who close the page before it runs.
 exports.confirm = async (req, res) => {
   if (!paymentsEnabled()) return unavailable(res);
@@ -79,7 +92,7 @@ exports.confirm = async (req, res) => {
       const { items } = await razorpay().orders.fetchPayments(orderId);
       const captured = items.find((p) => p.status === 'captured');
       if (!captured) return res.json({ paid: false });
-      await grantPremium(captured);
+      await grantPlan(captured);
     }
     const { status } = await Payment.findOne({ orderId });
     res.json({ paid: status === 'paid' });
@@ -106,7 +119,7 @@ exports.webhook = async (req, res) => {
     const event = JSON.parse(raw);
     if (event.event === 'payment.captured') {
       await connectDB();
-      await grantPremium(event.payload.payment.entity);
+      await grantPlan(event.payload.payment.entity);
     }
     res.json({ ok: true });
   } catch (err) {

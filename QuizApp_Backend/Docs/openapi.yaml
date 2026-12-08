@@ -49,7 +49,7 @@ tags:
   - name: Live
     description: Live multiplayer games (they run on a separate Socket.IO server, QuizApp_Live) and the history of past games
   - name: Payments
-    description: Buying Premium through Razorpay
+    description: Buying Premium or Pro through Razorpay
   - name: Friends
     description: Finding players, friend requests and inviting friends to live games
   - name: Notifications
@@ -782,7 +782,7 @@ paths:
   /api/payments/plan:
     get:
       tags: [Payments]
-      summary: Premium's price, and whether I have it
+      summary: Plan prices, and which one I have
       responses:
         '200':
           description: The plan
@@ -791,7 +791,14 @@ paths:
               schema:
                 type: object
                 properties:
-                  amount: { type: integer, description: In paise, example: 9900 }
+                  amount: { type: integer, description: "Premium's price (older pages)", example: 9900 }
+                  plans:
+                    type: object
+                    description: Prices in paise
+                    additionalProperties: { type: object, properties: { amount: { type: integer } } }
+                    example: { premium: { amount: 9900 }, pro: { amount: 19900 } }
+                  pro: { type: boolean }
+                  proUntil: { type: string, format: date-time, nullable: true }
                   currency: { type: string, example: INR }
                   days: { type: integer, example: 30 }
                   enabled: { type: boolean, description: False until Razorpay keys are set }
@@ -803,9 +810,21 @@ paths:
   /api/payments/order:
     post:
       tags: [Payments]
-      summary: Start buying Premium
+      summary: Start buying a plan
       description: Creates a Razorpay order for the browser's Checkout window. The price is set by the server.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                plan: { type: string, enum: [premium, pro], default: premium }
       responses:
+        '400':
+          description: Unknown plan
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
         '201':
           description: The order
           content:
@@ -834,7 +853,7 @@ paths:
     post:
       tags: [Payments]
       summary: Check whether my order was paid
-      description: Asks Razorpay, and starts Premium if the payment was captured. Safe to repeat.
+      description: Asks Razorpay, and starts the plan if the payment was captured. Safe to repeat.
       requestBody:
         required: true
         content:
@@ -1587,7 +1606,7 @@ paths:
       description: |
         Case-insensitive match anywhere in the name; at least 2 characters (shorter returns
         an empty list). At most 20 players, never the caller or disabled accounts. Only names
-        and avatars are returned, never emails. Limited to 60 searches a minute.
+        and avatars are returned, never emails. Limited to 60 searches a minute. Needs Pro once payments are set up.
       parameters:
         - name: q
           in: query
@@ -1607,6 +1626,11 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Message' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: Pro is needed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/ServerError' }
 
@@ -1630,7 +1654,7 @@ paths:
       description: |
         Notifies the other player. If they had already sent the caller a request, this
         accepts it instead (`status: accepted`). Up to 500 friends and 50 waiting requests
-        per player; 40 requests an hour.
+        per player; 40 requests an hour. Needs Pro once payments are set up.
       requestBody:
         required: true
         content:
@@ -1657,6 +1681,11 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Message' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: Pro is needed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
           description: Already friends, already requested, or a limit was reached
@@ -1725,6 +1754,7 @@ paths:
         Sends a `game_invite` notification with the room code to each friend in `userIds`
         (players who are not friends are skipped). A friend gets at most one invite per room
         per minute from the same player. Up to 20 friends at once; 30 invites per 10 minutes.
+        Needs Pro once payments are set up.
       requestBody:
         required: true
         content:
@@ -1751,6 +1781,11 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Message' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: Pro is needed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/ServerError' }
 
@@ -2121,6 +2156,7 @@ components:
         avatar: { type: string }
         isActive: { type: boolean }
         premiumUntil: { type: string, format: date-time }
+        proUntil: { type: string, format: date-time }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
     PublicUser:

@@ -41,7 +41,7 @@ const PREVIEW_NOTES = [
 
 const STEPS = [
   { title: 'Pick a topic or write your own', text: 'Browse categories from history to science, or build a quiz in minutes and import questions from a spreadsheet.' },
-  { title: 'Play solo or with friends', text: 'Answer against the clock on your own, or host a live game and invite your friends with one click.' },
+  { title: 'Play solo or with friends', text: 'Answer against the clock on your own, or host a live game and share the code with your friends.' },
   { title: 'Review and improve', text: 'See every answer explained, how you ranked, and how you are trending over time.' },
 ];
 
@@ -95,8 +95,8 @@ export default function Landing() {
             <h1 className="lp-title">Quiz solo, or live with friends.</h1>
             <p className="lp-lead">
               Timed quizzes across many topics, progress that follows you between devices, and
-              live games where everyone answers at once. Add your friends, invite them with one
-              click, and see who comes out on top.
+              live games where everyone answers at once. Share a code with your friends and see
+              who comes out on top.
             </p>
             <div className="lp-hero-actions">
               {signedIn ? (
@@ -241,7 +241,7 @@ export default function Landing() {
           </div>
 
           <div className="lp-live-copy">
-            <p className="lp-kicker">Friends</p>
+            <p className="lp-kicker">Friends, with Pro</p>
             <h2 className="lp-h2">Bring your friends, get invited instantly</h2>
             <ul className="lp-live-points">
               {FRIEND_POINTS.map((p) => (
@@ -255,7 +255,7 @@ export default function Landing() {
               ))}
             </ul>
             <Link to={signedIn ? '/friends' : '/register'} className="lp-btn is-primary is-lg lp-live-cta">
-              {signedIn ? 'Find friends' : 'Sign up and add friends'} <Icon name="arrow" size={16} />
+              {signedIn ? 'Find friends' : 'Get started'} <Icon name="arrow" size={16} />
             </Link>
           </div>
         </section>
@@ -293,7 +293,7 @@ export default function Landing() {
         {/* Pricing */}
         <section className="lp-section" id="pricing">
           <p className="lp-kicker">Pricing</p>
-          <h2 className="lp-h2">Free to play, ₹99 for more</h2>
+          <h2 className="lp-h2">Free to play, from ₹99 for more</h2>
           <div className="lp-features">
             <article className="lp-feature">
               <span className="lp-feature-icon"><Icon name="play" size={18} /></span>
@@ -305,6 +305,11 @@ export default function Landing() {
               <h3>Premium: ₹99 for 30 days</h3>
               <p>Adds full analytics and live games with up to 50 players. One-time payment, no auto-renewal.</p>
             </article>
+            <article className="lp-feature">
+              <span className="lp-feature-icon"><Icon name="userPlus" size={18} /></span>
+              <h3>Pro: ₹199 for 30 days</h3>
+              <p>Everything in Premium, plus finding players, adding friends and inviting them to games. One-time payment, no auto-renewal.</p>
+            </article>
           </div>
         </section>
 
@@ -312,7 +317,7 @@ export default function Landing() {
         <section className="lp-cta">
           <div>
             <h2>Ready to play?</h2>
-            <p>Start a streak on your own, or add your friends and host your first live game tonight. Sign up free with email or Google.</p>
+            <p>Start a streak on your own, or host your first live game with friends tonight. Sign up free with email or Google.</p>
           </div>
           <Link to={signedIn ? home : '/register'} className="lp-btn is-primary is-lg">
             {signedIn ? 'Open dashboard' : 'Create your account'} <Icon name="arrow" size={16} />

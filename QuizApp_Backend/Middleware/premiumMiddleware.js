@@ -1,7 +1,12 @@
-const { paymentsEnabled, isPremium } = require('../Utils/premium');
+const { paymentsEnabled, isPremium, isPro } = require('../Utils/premium');
 
-// Runs after protect()
+// These run after protect()
 exports.premiumOnly = (req, res, next) => {
   if (!paymentsEnabled() || isPremium(req.user)) return next();
   res.status(403).json({ message: 'This is a Premium feature.' });
+};
+
+exports.proOnly = (req, res, next) => {
+  if (!paymentsEnabled() || isPro(req.user)) return next();
+  res.status(403).json({ message: 'This is a Pro feature.' });
 };

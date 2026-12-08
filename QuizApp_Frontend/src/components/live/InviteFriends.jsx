@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '../ui';
 import { PlayerAvatar } from '../leaderboard/PlayerAvatar';
-import { useFriends } from '../../api/queries';
+import { useFriends, useProLocked } from '../../api/queries';
+import ProUpsell from '../social/ProUpsell';
 import { inviteFriendsApi } from '../../api/social';
 import '../../styles/Social.css';
 
@@ -11,6 +12,7 @@ import '../../styles/Social.css';
 export default function InviteFriends({ room, invited, onInvited }) {
   const navigate = useNavigate();
   const { data, isLoading } = useFriends();
+  const proLocked = useProLocked();
   const [busy, setBusy] = useState({});
   const [error, setError] = useState('');
 
@@ -32,6 +34,15 @@ export default function InviteFriends({ room, invited, onInvited }) {
   };
 
   const notInvited = friends.filter((f) => !invited.has(f.id)).map((f) => f.id);
+
+  if (proLocked) {
+    return (
+      <section className="db-panel lv-card nt-invite">
+        <div className="lv-card-head"><h2 className="db-section-title">Invite friends</h2></div>
+        <ProUpsell text="Share the game code or link with anyone. With Pro, you can also invite friends with one click." />
+      </section>
+    );
+  }
 
   return (
     <section className="db-panel lv-card nt-invite">
