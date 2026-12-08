@@ -16,10 +16,10 @@ const FREE_FEATURES = [
 ];
 
 const PREMIUM_FEATURES = [
-  { icon: 'users', title: '50-player live games', text: 'Room for a whole class or team.' },
-  { icon: 'results', title: 'Score trends', text: 'See how you improve over time.' },
-  { icon: 'target', title: 'Strengths and weak spots', text: 'By category and difficulty.' },
-  { icon: 'download', title: 'CSV export', text: 'Take your results to a spreadsheet.' },
+  { icon: 'users', title: '50-player live games' },
+  { icon: 'results', title: 'Score trends' },
+  { icon: 'target', title: 'Strengths and weak spots' },
+  { icon: 'download', title: 'CSV export' },
 ];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -107,8 +107,8 @@ export default function Premium() {
             <ul className="pr-perks">
               {PREMIUM_FEATURES.map((p) => (
                 <li key={p.title}>
-                  <span className="pr-perk-icon"><Icon name={p.icon} size={17} /></span>
-                  <div><strong>{p.title}</strong><p>{p.text}</p></div>
+                  <span className="pr-perk-icon"><Icon name={p.icon} size={15} /></span>
+                  {p.title}
                 </li>
               ))}
             </ul>
