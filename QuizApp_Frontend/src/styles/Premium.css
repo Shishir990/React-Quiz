@@ -1,22 +1,61 @@
 /* ════ Premium page ════ (theme variables, so it follows light and dark mode) */
 
-.pr-card { max-width: 520px; display: flex; flex-direction: column; gap: 16px; color: var(--th-on-dark-2); }
+.pr-loading { max-width: 920px; color: var(--th-on-dark-muted); }
 
-.pr-price { font-size: 34px; font-weight: 700; line-height: 1.1; color: var(--th-on-dark); }
-.pr-price span { font-size: 14px; font-weight: 500; color: var(--th-on-dark-muted); }
+.pr-plans {
+  display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 20px;
+  max-width: 920px; align-items: start;
+}
+.pr-plans.is-owned { grid-template-columns: minmax(0, 1fr); max-width: 580px; }
+.pr-plan { display: flex; flex-direction: column; gap: 20px; padding: 28px; color: var(--th-on-dark-2); }
 
-.pr-status { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; color: var(--th-on-dark); }
-.pr-status + .db-section-sub { margin-top: -10px; }
-
-.pr-perks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
-.pr-perks li { display: flex; gap: 12px; align-items: flex-start; }
-.pr-perks strong { font-size: 14px; color: var(--th-on-dark); }
-.pr-perks p { margin: 2px 0 0; font-size: 13px; color: var(--th-on-dark-muted); }
-.pr-perk-icon {
-  flex: none; display: grid; place-items: center;
-  width: 36px; height: 36px; border-radius: 10px;
-  background: var(--th-pill); color: var(--th-pill-text);
+/* The plan on offer stands out: accent edge and a soft glow from the top corner */
+.pr-plans .db-panel.pr-premium {
+  border: 1px solid rgba(var(--acc-rgb), 0.6) !important; /* the dark theme forces its own card look */
+  background: radial-gradient(120% 70% at 100% 0%, rgba(var(--acc-rgb), 0.14), transparent 65%), var(--th-card) !important;
+  box-shadow: 0 20px 48px -28px rgba(var(--acc-rgb), 0.55);
 }
 
-.pr-note { margin: 0; padding: 10px 12px; border-radius: 10px; font-size: 13px; background: rgba(var(--acc-rgb, 16, 185, 129), 0.12); color: var(--th-on-dark); }
-.pr-buy { justify-content: center; width: 100%; }
+.pr-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pr-name { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; font-weight: 700; color: var(--th-on-dark); }
+.pr-premium .pr-name svg { color: var(--acc); fill: currentColor; }
+.pr-badge { padding: 4px 12px; border-radius: 999px; background: rgba(var(--acc-rgb), 0.16); color: var(--th-on-dark); font-size: 12px; font-weight: 700; }
+
+.pr-price { margin: 0; font-size: 40px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; color: var(--th-on-dark); }
+.pr-price span { font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--th-on-dark-muted); }
+
+.pr-bar { height: 6px; margin-top: 14px; border-radius: 999px; overflow: hidden; background: rgba(var(--acc-rgb), 0.18); }
+.pr-bar span { display: block; height: 100%; border-radius: inherit; background: var(--acc); }
+
+.pr-list { list-style: none; margin: 0; padding: 20px 0 0; border-top: 1px solid var(--th-card-edge); display: flex; flex-direction: column; gap: 14px; font-size: 14px; }
+.pr-list li { display: flex; align-items: flex-start; gap: 10px; line-height: 1.4; }
+.pr-list svg { flex: none; margin-top: 2px; color: var(--th-on-dark-muted); }
+.pr-included { margin: 0; font-size: 13px; color: var(--th-on-dark-muted); }
+
+.pr-plus { margin: 0; padding-top: 20px; border-top: 1px solid rgba(var(--acc-rgb), 0.25); font-size: 13px; font-weight: 600; color: var(--th-on-dark-muted); }
+.pr-perks { list-style: none; margin: -4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
+.pr-perks li { display: flex; gap: 12px; align-items: flex-start; }
+.pr-perks strong { display: block; font-size: 14px; line-height: 1.35; color: var(--th-on-dark); }
+.pr-perks p { margin: 3px 0 0; font-size: 13px; line-height: 1.4; color: var(--th-on-dark-muted); }
+.pr-perk-icon {
+  flex: none; display: grid; place-items: center;
+  width: 34px; height: 34px; border-radius: 10px;
+  background: rgba(var(--acc-rgb), 0.14); color: var(--acc);
+}
+
+.pr-actions { display: flex; flex-direction: column; gap: 12px; margin-top: auto; padding-top: 4px; }
+.pr-buy.pr-buy { justify-content: center; width: 100%; min-height: 48px; font-size: 14px; }
+.pr-note { margin: 0; padding: 10px 12px; border-radius: 10px; font-size: 13px; background: rgba(var(--acc-rgb), 0.12); color: var(--th-on-dark); }
+.pr-fine { display: flex; align-items: flex-start; justify-content: center; gap: 8px; margin: 0; font-size: 12px; line-height: 1.5; color: var(--th-on-dark-muted); }
+.pr-fine svg { flex: none; margin-top: 2px; }
+.pr-fine a { color: var(--th-on-dark-2); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Phones and tablets: one column, Premium first */
+@media (max-width: 900px) {
+  .pr-plans { grid-template-columns: minmax(0, 1fr); }
+  .pr-premium { order: -1; }
+}
+@media (max-width: 520px) {
+  .pr-plan { padding: 22px; }
+  .pr-perks { grid-template-columns: minmax(0, 1fr); }
+}

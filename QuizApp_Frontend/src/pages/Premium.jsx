@@ -8,10 +8,22 @@ import { createOrderApi, confirmOrderApi } from '../api/payments';
 import { openCheckout } from '../utils/razorpay';
 import '../styles/Premium.css';
 
-const PERKS = [
-  { icon: 'pie', title: 'Full analytics', text: 'Score trends, strengths by category and difficulty, and CSV export.' },
-  { icon: 'users', title: 'Bigger live games', text: 'Host up to 50 players in a room instead of 10.' },
+const FREE_FEATURES = [
+  'Every quiz and topic',
+  'Review of every answer',
+  'Leaderboard, streaks and friends',
+  'Live games with up to 10 players',
 ];
+
+const PREMIUM_FEATURES = [
+  { icon: 'users', title: '50-player live games', text: 'Room for a whole class or team.' },
+  { icon: 'results', title: 'Score trends', text: 'See how you improve over time.' },
+  { icon: 'target', title: 'Strengths and weak spots', text: 'By category and difficulty.' },
+  { icon: 'download', title: 'CSV export', text: 'Take your results to a spreadsheet.' },
+];
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const longDate = (d) => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
 
 const CONFIRM_TRIES = 10;
 const CONFIRM_GAP_MS = 2000;
@@ -68,54 +80,82 @@ export default function Premium() {
       </div>
 
       {isError && <div className="db-error-msg">{error.message}</div>}
-      {isPending && <div className="db-panel pr-card" aria-busy="true">Loading…</div>}
+      {isPending && <div className="db-panel pr-loading" aria-busy="true">Loading…</div>}
 
       {plan && (
-        <section className="db-panel pr-card">
-          {plan.testMode && <p className="pr-note">Test mode: no real money is charged.</p>}
+        <div className={`pr-plans ${plan.premium ? 'is-owned' : ''}`}>
+          {!plan.premium && <section className="db-panel pr-plan pr-free" aria-labelledby="pr-free">
+            <h2 id="pr-free" className="pr-name">Free</h2>
+            <p className="pr-price">{price({ ...plan, amount: 0 })} <span>forever</span></p>
+            <ul className="pr-list">
+              {FREE_FEATURES.map((t) => <li key={t}><Icon name="check" size={16} /> {t}</li>)}
+            </ul>
+            <p className="pr-included">Included with your account</p>
+          </section>}
 
-          {plan.premium ? (
-            <>
-              <p className="pr-status"><Icon name="star" size={18} /> You have Premium</p>
-              <p className="db-section-sub">
-                Until {new Date(plan.premiumUntil).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}
-              </p>
-            </>
-          ) : (
-            <p className="pr-price">{price(plan)} <span>for {plan.days} days</span></p>
-          )}
+          <section className="db-panel pr-plan pr-premium" aria-labelledby="pr-premium">
+            <div className="pr-top">
+              <h2 id="pr-premium" className="pr-name"><Icon name="star" size={16} /> Premium</h2>
+              {plan.premium && <span className="pr-badge">Active</span>}
+            </div>
 
-          <ul className="pr-perks">
-            {PERKS.map((p) => (
-              <li key={p.title}>
-                <span className="pr-perk-icon"><Icon name={p.icon} size={18} /></span>
-                <div><strong>{p.title}</strong><p>{p.text}</p></div>
-              </li>
-            ))}
-          </ul>
+            {plan.premium ? <TimeLeft plan={plan} /> : (
+              <p className="pr-price">{price(plan)} <span>for {plan.days} days</span></p>
+            )}
 
-          {message && (
-            <p className={message.isError ? 'db-error-msg' : 'pr-note'} role={message.isError ? 'alert' : 'status'}>{message.text}</p>
-          )}
+            <p className="pr-plus">Everything in Free, plus</p>
+            <ul className="pr-perks">
+              {PREMIUM_FEATURES.map((p) => (
+                <li key={p.title}>
+                  <span className="pr-perk-icon"><Icon name={p.icon} size={17} /></span>
+                  <div><strong>{p.title}</strong><p>{p.text}</p></div>
+                </li>
+              ))}
+            </ul>
 
-          {plan.enabled ? (
-            <>
-              <button className="db-btn-light pr-buy" onClick={buy} disabled={!!step}>
-                {step === 'confirming' ? 'Confirming payment…'
-                  : step === 'paying' ? 'Opening payment…'
-                    : plan.premium ? `Add ${plan.days} days for ${price(plan)}` : `Get Premium for ${price(plan)}`}
-              </button>
-              <p className="db-section-sub">One-time payment, no auto-renewal. Paid securely through Razorpay. <Link to="/refunds">7-day refunds</Link> · <Link to="/terms">Terms</Link></p>
-            </>
-          ) : (
-            <p className="pr-note">Payments aren’t available yet, so nothing is locked.</p>
-          )}
-
-          {plan.premium && (
-            <button className="db-btn-ghost pr-buy" onClick={() => navigate('/analytics')}>Open analytics</button>
-          )}
-        </section>
+            <div className="pr-actions">
+              {message && (
+                <p className={message.isError ? 'db-error-msg' : 'pr-note'} role={message.isError ? 'alert' : 'status'}>{message.text}</p>
+              )}
+              {plan.premium && (
+                <button className="db-btn-light pr-buy" onClick={() => navigate('/analytics')}>
+                  Open analytics <Icon name="arrow" size={15} />
+                </button>
+              )}
+              {plan.enabled ? (
+                <>
+                  <button className={`${plan.premium ? 'db-btn-ghost' : 'db-btn-light'} pr-buy`} onClick={buy} disabled={!!step}>
+                    {step === 'confirming' ? 'Confirming payment…'
+                      : step === 'paying' ? 'Opening payment…'
+                        : plan.premium ? `Add ${plan.days} days for ${price(plan)}` : `Get Premium for ${price(plan)}`}
+                  </button>
+                  <p className="pr-fine">
+                    <Icon name="shield" size={14} />
+                    <span>
+                      One-time payment through Razorpay, no auto-renewal. <Link to="/refunds">7-day refunds</Link> · <Link to="/terms">Terms</Link>
+                    </span>
+                  </p>
+                  {plan.testMode && <p className="pr-fine">Test mode: no real money is charged.</p>}
+                </>
+              ) : (
+                <p className="pr-note">Payments aren’t available yet, so nothing is locked.</p>
+              )}
+            </div>
+          </section>
+        </div>
       )}
     </AppShell>
+  );
+}
+
+// Days left, and a bar that empties over the last plan's worth of days
+function TimeLeft({ plan }) {
+  const [now] = useState(() => Date.now());
+  const left = Math.max(0, Math.ceil((new Date(plan.premiumUntil) - now) / DAY_MS));
+  return (
+    <div>
+      <p className="pr-price">{left} <span>{left === 1 ? 'day' : 'days'} left, until {longDate(plan.premiumUntil)}</span></p>
+      <div className="pr-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, (left / plan.days) * 100)}%` }} /></div>
+    </div>
   );
 }
