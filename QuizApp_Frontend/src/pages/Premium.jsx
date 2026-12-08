@@ -11,8 +11,8 @@ import '../styles/Premium.css';
 const FREE_FEATURES = [
   'Every quiz and topic',
   'Review of every answer',
-  'Leaderboard, streaks and friends',
-  'Live games with up to 10 players',
+  'Leaderboard and friends',
+  '10-player live games',
 ];
 
 const PREMIUM_FEATURES = [
@@ -23,7 +23,7 @@ const PREMIUM_FEATURES = [
 ];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const longDate = (d) => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+const shortDay = (d) => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
 const CONFIRM_TRIES = 10;
 const CONFIRM_GAP_MS = 2000;
@@ -80,22 +80,22 @@ export default function Premium() {
       </div>
 
       {isError && <div className="db-error-msg">{error.message}</div>}
-      {isPending && <div className="db-panel pr-loading" aria-busy="true">Loading…</div>}
+      {isPending && <PlansSkeleton />}
 
       {plan && (
-        <div className={`pr-plans ${plan.premium ? 'is-owned' : ''}`}>
-          {!plan.premium && <section className="db-panel pr-plan pr-free" aria-labelledby="pr-free">
+        <div className="pr-plans">
+          <section className="db-panel pr-plan pr-free" aria-labelledby="pr-free">
             <h2 id="pr-free" className="pr-name">Free</h2>
             <p className="pr-price">{price({ ...plan, amount: 0 })} <span>forever</span></p>
             <ul className="pr-list">
-              {FREE_FEATURES.map((t) => <li key={t}><Icon name="check" size={16} /> {t}</li>)}
+              {FREE_FEATURES.map((t) => <li key={t}><Icon name="check" size={14} /> {t}</li>)}
             </ul>
-            <p className="pr-included">Included with your account</p>
-          </section>}
+            <p className="pr-included">{plan.premium ? 'Included in Premium' : 'Your current plan'}</p>
+          </section>
 
           <section className="db-panel pr-plan pr-premium" aria-labelledby="pr-premium">
             <div className="pr-top">
-              <h2 id="pr-premium" className="pr-name"><Icon name="star" size={16} /> Premium</h2>
+              <h2 id="pr-premium" className="pr-name"><Icon name="star" size={14} /> Premium</h2>
               {plan.premium && <span className="pr-badge">Active</span>}
             </div>
 
@@ -103,13 +103,10 @@ export default function Premium() {
               <p className="pr-price">{price(plan)} <span>for {plan.days} days</span></p>
             )}
 
-            <p className="pr-plus">Everything in Free, plus</p>
-            <ul className="pr-perks">
+            <ul className="pr-list">
+              <li><Icon name="check" size={14} /> Everything in Free</li>
               {PREMIUM_FEATURES.map((p) => (
-                <li key={p.title}>
-                  <span className="pr-perk-icon"><Icon name={p.icon} size={15} /></span>
-                  {p.title}
-                </li>
+                <li key={p.title}><Icon name={p.icon} size={14} /> {p.title}</li>
               ))}
             </ul>
 
@@ -130,12 +127,9 @@ export default function Premium() {
                         : plan.premium ? `Add ${plan.days} days for ${price(plan)}` : `Get Premium for ${price(plan)}`}
                   </button>
                   <p className="pr-fine">
-                    <Icon name="shield" size={14} />
-                    <span>
-                      One-time payment through Razorpay, no auto-renewal. <Link to="/refunds">7-day refunds</Link> · <Link to="/terms">Terms</Link>
-                    </span>
+                    No auto-renewal · <Link to="/refunds">7-day refunds</Link> · <Link to="/terms">Terms</Link>
                   </p>
-                  {plan.testMode && <p className="pr-fine">Test mode: no real money is charged.</p>}
+                  {plan.testMode && <p className="pr-fine">Test mode: no real money</p>}
                 </>
               ) : (
                 <p className="pr-note">Payments aren’t available yet, so nothing is locked.</p>
@@ -148,13 +142,29 @@ export default function Premium() {
   );
 }
 
+// The two cards in outline while the plan loads
+function PlansSkeleton() {
+  return (
+    <div className="pr-plans" role="status" aria-label="Loading plans">
+      {['free', 'premium'].map((card) => (
+        <div key={card} className="db-panel pr-plan" aria-hidden="true">
+          <span className="pr-skel" style={{ width: '40%' }} />
+          <span className="pr-skel is-price" />
+          {[80, 65, 72, 58].map((w) => <span key={w} className="pr-skel" style={{ width: `${w}%` }} />)}
+          <span className="pr-skel is-button" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // Days left, and a bar that empties over the last plan's worth of days
 function TimeLeft({ plan }) {
   const [now] = useState(() => Date.now());
   const left = Math.max(0, Math.ceil((new Date(plan.premiumUntil) - now) / DAY_MS));
   return (
     <div>
-      <p className="pr-price">{left} <span>{left === 1 ? 'day' : 'days'} left, until {longDate(plan.premiumUntil)}</span></p>
+      <p className="pr-price">{left} <span>{left === 1 ? 'day' : 'days'} left, to {shortDay(plan.premiumUntil)}</span></p>
       <div className="pr-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, (left / plan.days) * 100)}%` }} /></div>
     </div>
   );
