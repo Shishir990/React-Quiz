@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuiz } from '../context/QuizContext';
 import { Icon, Logo, PlanBadge } from '../components/ui';
@@ -7,6 +6,7 @@ import SiteFooter from '../components/layout/SiteFooter';
 import '../styles/Landing.css';
 import '../styles/Policy.css';
 import '../styles/Premium.css';
+import { usePageMeta } from '../utils/seo';
 
 const FEATURES = [
   { icon: 'clock', title: 'Timed quizzes', text: 'Every topic runs against the clock, so you practise recalling answers quickly, not just recognising them.' },
@@ -66,9 +66,7 @@ export default function Landing() {
   const signedIn = !!user;
   const home = user?.role === 'admin' ? '/admin' : '/dashboard';
 
-  useEffect(() => {
-    document.title = 'Quizora: quiz solo or live with friends';
-  }, []);
+  usePageMeta({ title: 'Quizora: quiz solo or live with friends', path: '/' });
 
   return (
     <div className="lp">

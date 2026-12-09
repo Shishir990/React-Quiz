@@ -1,0 +1,23 @@
+# Quizora: the public pages can be crawled; the signed-in app can't
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /quizzes
+Disallow: /results
+Disallow: /analytics
+Disallow: /leaderboard
+Disallow: /premium
+Disallow: /settings
+Disallow: /builder
+Disallow: /live
+Disallow: /friends
+Disallow: /quiz
+Disallow: /finish
+Disallow: /error
+Disallow: /admin
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /confirm-email
+Disallow: /api/
+
+Sitemap: https://quizora.xyz/sitemap.xml

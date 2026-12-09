@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from '../components/ui';
 import SiteFooter from '../components/layout/SiteFooter';
+import { usePageMeta } from '../utils/seo';
 import '../styles/Landing.css';
 import '../styles/Policy.css';
 
@@ -12,9 +13,9 @@ const UPDATED = '8 December 2026'; // change it whenever the text below changes
 const Email = () => <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>;
 
 // Terms, privacy, refunds and contact: public pages sharing one layout
-function PolicyPage({ title, dated = true, children }) {
+function PolicyPage({ title, path, description, dated = true, children }) {
+  usePageMeta({ title: `${title} | Quizora`, path, description });
   useEffect(() => {
-    document.title = `${title} | Quizora`;
     window.scrollTo(0, 0);
   }, [title]);
 
@@ -40,7 +41,7 @@ function PolicyPage({ title, dated = true, children }) {
 
 export function Terms() {
   return (
-    <PolicyPage title="Terms and conditions">
+    <PolicyPage title="Terms and conditions" path="/terms" description="The terms for using Quizora and buying its Premium and Pro plans.">
       <p>These terms apply when you use Quizora, a quiz website run by an individual in {LOCATION}. By creating an account or buying a plan, you agree to them.</p>
 
       <h2>Your account</h2>
@@ -86,7 +87,7 @@ export function Terms() {
 
 export function Privacy() {
   return (
-    <PolicyPage title="Privacy policy">
+    <PolicyPage title="Privacy policy" path="/privacy" description="What Quizora stores about you and why. No ads, and your data is never sold.">
       <p>This page explains what Quizora stores about you and why. We don’t sell your data or show ads.</p>
 
       <h2>What we store</h2>
@@ -137,7 +138,7 @@ export function Privacy() {
 
 export function Refunds() {
   return (
-    <PolicyPage title="Refund and cancellation policy">
+    <PolicyPage title="Refund and cancellation policy" path="/refunds" description="Quizora's Premium and Pro plans come with a full refund within 7 days of paying, no reason needed.">
       <h2>7-day refunds</h2>
       <p>Not happy with Premium or Pro? Ask within <strong>7 days of paying</strong> for a full refund. You don’t need to give a reason.</p>
 
@@ -161,7 +162,7 @@ export function Refunds() {
 
 export function Contact() {
   return (
-    <PolicyPage title="Contact us" dated={false}>
+    <PolicyPage title="Contact us" path="/contact" description="How to reach Quizora for help with your account, payments, refunds or privacy." dated={false}>
       <p>For help with your account, payments, refunds or privacy:</p>
       <dl className="po-contact">
         <dt>Email</dt>
