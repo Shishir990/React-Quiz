@@ -82,7 +82,7 @@ exports.list = async (req, res) => {
   try {
     cachePublicly(res).json(await listTopics());
   } catch (err) {
-    serverError(res, err, req);
+    serverError(req, res, err);
   }
 };
 
@@ -95,7 +95,7 @@ exports.get = async (req, res) => {
 
     const pick = async (difficulty, n) => (n > 0
       ? Question.find({ category: topic.id, ...(difficulty && { difficulty }) })
-        .sort({ createdAt: 1, _id: 1 }).limit(n).select('text options correctAnswer explanation difficulty').lean()
+        .sort({ createdAt: 1, _id: 1 }).limit(n).select('text options correctAnswer explanation difficulty image').lean()
       : []);
     let sample = (await Promise.all(Object.entries(SAMPLE_MIX).map(([d, n]) => pick(d, n)))).flat();
     // Not enough of some difficulty: top up from the rest
@@ -103,7 +103,7 @@ exports.get = async (req, res) => {
       const have = sample.map((q) => q._id);
       const more = await Question.find({ category: topic.id, _id: { $nin: have } })
         .sort({ createdAt: 1, _id: 1 }).limit(SAMPLE_SIZE - sample.length)
-        .select('text options correctAnswer explanation difficulty').lean();
+        .select('text options correctAnswer explanation difficulty image').lean();
       sample = sample.concat(more);
     }
 
@@ -113,12 +113,12 @@ exports.get = async (req, res) => {
 
     cachePublicly(res).json({
       topic,
-      sample: sample.map(({ text, options, correctAnswer, explanation, difficulty }) => ({
-        text, options: stableShuffle(options, text), correctAnswer, explanation, difficulty,
+      sample: sample.map(({ text, options, correctAnswer, explanation, difficulty, image }) => ({
+        text, options: stableShuffle(options, text), correctAnswer, explanation, difficulty, image: image || '',
       })),
       related,
     });
   } catch (err) {
-    serverError(res, err, req);
+    serverError(req, res, err);
   }
 };

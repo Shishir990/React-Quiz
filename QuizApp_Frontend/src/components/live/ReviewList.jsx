@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MathText, QuestionFigure } from '../math';
 import { Icon } from '../ui';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -39,7 +40,10 @@ export default function ReviewList({ review }) {
             <li key={i} className={`lv-review-item ${right ? 'is-right' : 'is-wrong'}`}>
               <div className="lv-review-q">
                 <span className="lv-review-num">{i + 1}</span>
-                <p>{q.text}</p>
+                <div className="lv-review-qtext">
+                  <MathText as="p" text={q.text} />
+                  <QuestionFigure id={q.image} className="is-small" />
+                </div>
                 <span className={`lv-review-mark ${right ? 'is-right' : 'is-wrong'}`}>
                   <Icon name={right ? 'check' : 'x'} size={15} /> {right ? 'Correct' : q.myAnswer ? 'Wrong' : 'Skipped'}
                 </span>
@@ -51,14 +55,14 @@ export default function ReviewList({ review }) {
                   return (
                     <li key={k} className={`${isCorrect ? 'is-correct' : ''} ${isMine && !isCorrect ? 'is-mine-wrong' : ''}`}>
                       <span className="lv-review-letter">{LETTERS[k]}</span>
-                      <span className="lv-review-text">{o}</span>
+                      <MathText className="lv-review-text" text={o} />
                       {isMine && <span className="lv-tag">Your answer</span>}
                       <span className="lv-review-count" title={`${q.counts[k]} picked this`}>{q.counts[k]}</span>
                     </li>
                   );
                 })}
               </ul>
-              {q.explanation && <p className="lv-review-why"><strong>Why:</strong> {q.explanation}</p>}
+              {q.explanation && <p className="lv-review-why"><strong>Why:</strong> <MathText text={q.explanation} /></p>}
             </li>
           );
         })}

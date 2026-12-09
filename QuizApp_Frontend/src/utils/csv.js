@@ -124,6 +124,8 @@ export function templateCSV(categoryName = 'Science') {
     HEADERS,
     ['What is the chemical symbol for water?', 'H2O', 'CO2', 'O2', 'NaCl', '', '', 'A', 'Two hydrogen atoms bonded to one oxygen atom.', 'easy', categoryName],
     ['Which planet is known as the Red Planet?', 'Venus', 'Mars', 'Jupiter', 'Saturn', '', '', 'Mars', '', 'medium', categoryName],
+    // Maths: LaTeX between $ signs is drawn as real notation in the app
+    ['Evaluate $\\int_0^1 x^2\\,dx$', '$\\frac{1}{3}$', '$\\frac{1}{2}$', '$1$', '$\\frac{2}{3}$', '', '', 'A', 'Since $\\int x^2\\,dx = \\frac{x^3}{3}$, the value is $\\frac{1}{3}$.', 'hard', categoryName],
   ];
   return BOM + rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
@@ -280,6 +282,7 @@ export function quizTemplateCSV() {
   const rows = [
     header,
     ['What is the capital of Japan?', 'Seoul', 'Tokyo', 'Beijing', 'Bangkok', '', '', 'B', 'Tokyo has been the capital since 1868.'],
+    ['Find $\\lim_{x \\to 0} \\frac{\\sin x}{x}$', '$0$', '$1$', '$\\infty$', 'Does not exist', '', '', 'B', 'A standard limit.'],
     ['How many legs does a spider have?', '6', '8', '10', '', '', '', '8', ''],
     ['Which is the largest ocean?', 'Atlantic', 'Indian', 'Pacific', 'Arctic', '', '', 'C', ''],
   ];

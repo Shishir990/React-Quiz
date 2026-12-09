@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { MathText } from '../math';
 import { Icon } from '../ui';
 import { checkQuizRows, downloadFile, parseCSV, quizTemplateCSV } from '../../utils/csv';
 import { QUIZ_LIMITS } from '../../utils/userQuiz';
@@ -67,7 +68,8 @@ export default function ImportCSV({ current, replaceable, onImport, onClose }) {
           <h2 id="bd-import-title" className="db-section-title">Import questions from a CSV</h2>
           <p className="db-section-sub">
             One question per row. <strong>correct</strong> is the letter (A–F) or the exact answer text.
-            The explanation is optional.
+            The explanation is optional. For maths, write LaTeX between <strong>$</strong> signs,
+            e.g. <code>{'$\\sum_{r=1}^{n} r^2$'}</code> or <code>{'$\\int_0^1 x\\,dx$'}</code>; add figures in the editor after importing.
           </p>
         </div>
         <button type="button" className="bd-tool" onClick={onClose} aria-label="Close import">
@@ -113,7 +115,7 @@ export default function ImportCSV({ current, replaceable, onImport, onClose }) {
             {items.map((i) => (
               <li key={i.line} className={i.error ? 'is-error' : ''}>
                 <span className="bd-import-line">Row {i.line}</span>
-                <span className="bd-import-text">{i.text || <em>(no question)</em>}</span>
+                <span className="bd-import-text">{i.text ? <MathText text={i.text} /> : <em>(no question)</em>}</span>
                 {i.error
                   ? <span className="bd-import-status is-error">{i.error}</span>
                   : <span className="bd-import-status"><Icon name="check" size={13} /> {i.question.options.length} options</span>}

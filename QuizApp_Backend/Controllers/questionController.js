@@ -4,6 +4,7 @@ const QuizProgress = require('../Models/QuizProgress');
 const mongoose = require('mongoose');
 const { SECONDS_PER_QUESTION } = require('../Utils/quizRules');
 const serverError = require('../Utils/serverError');
+const { readFigureId } = require('./figureController');
 const inputError = require('../Utils/inputError');
 
 const DIFFICULTIES = ['easy', 'medium', 'hard'];
@@ -31,7 +32,9 @@ async function readQuestion(body, categoryIds) {
   const categoryOk = mongoose.isValidObjectId(category)
     && (categoryIds ? categoryIds.has(String(category)) : await Category.exists({ _id: category }));
   if (!categoryOk) return { error: 'Choose an existing category' };
-  return { data: { text, options, correctAnswer, explanation, difficulty, category } };
+  const { image, error } = await readFigureId(body.image);
+  if (error) return { error };
+  return { data: { text, options, correctAnswer, explanation, difficulty, category, image } };
 }
 
 // Admin only: includes the correct answers

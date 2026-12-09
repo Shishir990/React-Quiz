@@ -10,7 +10,7 @@ const liveGameSchema = new mongoose.Schema({
   source: { kind: { type: String, enum: ['category', 'custom'] }, id: String, name: String },
   seconds: Number,        // per question (sync)
   totalSeconds: Number,   // whole game (exam)
-  questions: [{ _id: false, text: String, options: [String], correctAnswer: String, explanation: String }],
+  questions: [{ _id: false, text: String, options: [String], correctAnswer: String, explanation: String, image: String }],
   players: [{
     _id: false,
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },

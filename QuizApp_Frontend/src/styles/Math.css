@@ -1,0 +1,60 @@
+/* ════ Maths (KaTeX) and question figures ════ */
+
+/* Keep the line breaks people type in questions; maths stays one unit */
+.math-text { white-space: pre-line; }
+.math-text .math-inline { white-space: nowrap; }
+.math-text .katex { font-size: 1.08em; line-height: 1.2; }
+/* Display maths sits on its own line and scrolls if it's wider than the card */
+.math-text .math-display { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.math-text .katex-display { margin: 0.5em 0; }
+/* A typo in the LaTeX: shown in red, small, so it's easy to spot and fix */
+.math-text .katex-error { font-family: var(--font-mono, monospace); font-size: 0.85em; }
+
+/* ── Figure attached to a question ── */
+.q-figure { margin: 14px 0 0; }
+.q-figure a { display: inline-block; max-width: 100%; }
+.q-figure img {
+  display: block; max-width: 100%; max-height: 360px; width: auto; height: auto;
+  border-radius: 6px; border: 1px solid var(--th-card-edge, #e2e8f0);
+  background: #fff; /* diagrams are drawn for white paper */
+}
+.q-figure.is-small img { max-height: 160px; }
+
+/* ── Editing: symbol bar, live preview, figure picker ── */
+.math-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+.math-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.math-tool {
+  min-width: 32px; height: 28px; padding: 0 8px;
+  border: 1px solid var(--th-card-edge, #d6dde6); border-radius: 5px;
+  background: transparent; color: inherit; cursor: pointer;
+  font-family: var(--font-sans); font-size: 13px;
+}
+.math-tool:hover { border-color: var(--acc, #1D9E75); }
+.math-toolbar-hint { margin-left: 4px; font-size: 12px; opacity: 0.65; }
+.math-preview {
+  padding: 8px 12px; border-radius: 6px;
+  border: 1px dashed var(--th-card-edge, #cbd5e1);
+  font-size: 15px; overflow-x: auto;
+}
+.math-preview::before { content: 'Preview'; display: block; margin-bottom: 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.55; }
+
+.fig-picker {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  padding: 10px 12px; border: 1px dashed var(--th-card-edge, #cbd5e1); border-radius: 8px;
+}
+.fig-picker .q-figure { margin: 0; }
+.fig-picker-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fig-btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px;
+  border: 1px solid var(--th-card-edge, #d6dde6); border-radius: 6px;
+  background: transparent; color: inherit; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.fig-btn:hover:not(:disabled) { border-color: var(--acc, #1D9E75); }
+.fig-btn:disabled { opacity: 0.6; cursor: default; }
+.fig-btn.is-quiet { font-weight: 500; }
+.fig-hint { font-size: 12px; opacity: 0.65; }
+.fig-error { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--tone-bad, #dc2626); }
+
+/* Live game review: the question text and its figure share the middle column */
+.lv-review-q .lv-review-qtext { flex: 1; min-width: 0; }
+.lv-review-q .lv-review-qtext .q-figure { margin-top: 8px; }

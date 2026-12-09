@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 import { useQuiz } from "../../context/QuizContext"
 import { OPTION_LETTERS } from "../../utils/quiz"
+import { MathText } from "../math"
 import "../../styles/Pages.css"
 
 export function Options({ options }) {
@@ -33,7 +34,7 @@ export function Options({ options }) {
                         onClick={() => dispatch({ type: "AnswerClicked", payload: index })}
                     >
                         <span className="qz-option-letter">{OPTION_LETTERS[index]}</span>
-                        <span className="qz-option-text">{option}</span>
+                        <MathText className="qz-option-text" text={option} />
                         {selected && (
                             <svg className="qz-option-check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" />

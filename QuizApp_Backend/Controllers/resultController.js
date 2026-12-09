@@ -194,7 +194,7 @@ exports.getOne = async (req, res) => {
   try {
     const result = await Result.findOne({ _id: req.params.id, user: req.user._id })
       .populate({ path: 'quiz', model: 'Category', select: 'name icon' })
-      .populate({ path: 'answers.question', select: 'text options correctAnswer explanation difficulty' })
+      .populate({ path: 'answers.question', select: 'text options correctAnswer explanation difficulty image' })
       .lean();
     if (!result) return res.status(404).json({ message: 'Result not found' });
 

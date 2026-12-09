@@ -14,7 +14,7 @@ export const QUIZ_LIMITS = {
 };
 
 // A new question in the editor; `correct` is an index into `options`
-export const blankQuestion = () => ({ key: crypto.randomUUID(), text: '', options: ['', '', '', ''], correct: 0, explanation: '' });
+export const blankQuestion = () => ({ key: crypto.randomUUID(), text: '', options: ['', '', '', ''], correct: 0, explanation: '', image: '' });
 
 export const blankQuiz = () => ({ title: '', description: '', questions: [blankQuestion(), blankQuestion(), blankQuestion()] });
 
@@ -28,6 +28,7 @@ export const editorQuiz = (quiz) => ({
     options: [...q.options],
     correct: Math.max(0, q.options.indexOf(q.correctAnswer)),
     explanation: q.explanation || '',
+    image: q.image || '',
   })),
 });
 
@@ -37,7 +38,7 @@ export const quizPayload = (form) => ({
   description: form.description.trim(),
   questions: form.questions.map((q) => {
     const options = q.options.map((o) => o.trim());
-    return { text: q.text.trim(), options, correctAnswer: options[q.correct], explanation: q.explanation.trim() };
+    return { text: q.text.trim(), options, correctAnswer: options[q.correct], explanation: q.explanation.trim(), image: q.image || '' };
   }),
 });
 

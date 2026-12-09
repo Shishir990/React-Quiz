@@ -89,6 +89,7 @@ exports.getGame = async (req, res) => {
         options: q.options,
         correctAnswer: q.correctAnswer,
         explanation: q.explanation || '',
+        image: q.image || '',
         myAnswer: me.answers[i]?.option ?? null,
         isCorrect: !!me.answers[i]?.isCorrect,
         points: me.answers[i]?.points ?? 0,

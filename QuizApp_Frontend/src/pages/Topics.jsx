@@ -3,6 +3,7 @@ import { useQuiz } from '../context/QuizContext';
 import { useTopics, useTopic } from '../api/queries';
 import { Icon, Logo } from '../components/ui';
 import SiteFooter from '../components/layout/SiteFooter';
+import { MathText, QuestionFigure } from '../components/math';
 import { usePageMeta } from '../utils/seo';
 import { TOPICS_META, topicMeta } from '../utils/topicMeta';
 import '../styles/Landing.css';
@@ -148,16 +149,17 @@ export function TopicView({ topic, sample, related }) {
       <ol className="tp-questions">
         {sample.map((q, i) => (
           <li key={i} className="tp-q">
-            <p className="tp-q-text"><span className="tp-q-num">{i + 1}.</span> {q.text}</p>
+            <p className="tp-q-text"><span className="tp-q-num">{i + 1}.</span> <MathText text={q.text} /></p>
+            <QuestionFigure id={q.image} />
             <ol className="tp-options">
               {q.options.map((o, j) => (
-                <li key={j}><span className="tp-letter">{LETTERS[j]}</span>{o}</li>
+                <li key={j}><span className="tp-letter">{LETTERS[j]}</span><MathText text={o} /></li>
               ))}
             </ol>
             <details className="tp-answer">
               <summary>Show answer</summary>
-              <p><strong>Answer:</strong> {q.correctAnswer}</p>
-              {q.explanation && <p>{q.explanation}</p>}
+              <p><strong>Answer:</strong> <MathText text={q.correctAnswer} /></p>
+              {q.explanation && <MathText as="p" text={q.explanation} />}
             </details>
           </li>
         ))}

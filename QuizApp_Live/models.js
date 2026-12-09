@@ -23,6 +23,7 @@ const Question = mongoose.model('Question', new mongoose.Schema({
   correctAnswer: String,
   explanation: String,
   difficulty: String,
+  image: String,
   category: { type: ObjectId, ref: 'Category' },
 }, { strict: false }));
 
@@ -30,7 +31,7 @@ const Question = mongoose.model('Question', new mongoose.Schema({
 const UserQuiz = mongoose.model('UserQuiz', new mongoose.Schema({
   owner: { type: ObjectId, ref: 'User' },
   title: String,
-  questions: [{ text: String, options: [String], correctAnswer: String, explanation: String }],
+  questions: [{ text: String, options: [String], correctAnswer: String, explanation: String, image: String }],
 }, { strict: false }));
 
 // Same shape as QuizApp_Backend/Models/Result.js, so live games show up in
@@ -61,7 +62,7 @@ const liveGameSchema = new mongoose.Schema({
   source: { kind: { type: String, enum: ['category', 'custom'] }, id: String, name: String },
   seconds: Number,        // per question (sync)
   totalSeconds: Number,   // whole game (exam)
-  questions: [{ _id: false, text: String, options: [String], correctAnswer: String, explanation: String }],
+  questions: [{ _id: false, text: String, options: [String], correctAnswer: String, explanation: String, image: String }],
   players: [{
     _id: false,
     user: { type: ObjectId, ref: 'User' },

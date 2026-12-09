@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MathText, QuestionFigure } from '../components/math';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useResult } from '../api/queries';
 import AppShell from '../components/layout/AppShell';
@@ -123,7 +124,8 @@ export default function ResultDetail() {
 
                   {a.question ? (
                     <>
-                      <p className="rs-q-text">{a.question.text}</p>
+                      <MathText as="p" className="rs-q-text" text={a.question.text} />
+                      <QuestionFigure id={a.question.image} />
                       <ul className="rs-options">
                         {a.question.options.map((opt) => {
                           const isAnswer = opt === a.question.correctAnswer;
@@ -133,7 +135,7 @@ export default function ResultDetail() {
                               key={opt}
                               className={`rs-option ${isAnswer ? 'is-answer' : ''} ${isPicked && !isAnswer ? 'is-picked-wrong' : ''}`}
                             >
-                              <span>{opt}</span>
+                              <MathText text={opt} />
                               {isAnswer && <span className="rs-option-tag">Correct answer</span>}
                               {isPicked && !isAnswer && <span className="rs-option-tag">Your answer</span>}
                               {isPicked && isAnswer && <span className="rs-option-tag">Your answer</span>}
@@ -142,7 +144,7 @@ export default function ResultDetail() {
                         })}
                       </ul>
                       {a.question.explanation && (
-                        <p className="rs-explain"><strong>Why:</strong> {a.question.explanation}</p>
+                        <p className="rs-explain"><strong>Why:</strong> <MathText text={a.question.explanation} /></p>
                       )}
                     </>
                   ) : (

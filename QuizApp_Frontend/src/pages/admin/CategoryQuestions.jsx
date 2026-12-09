@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { MathText, QuestionFigure } from '../../components/math';
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { createQuestionApi, updateQuestionApi, deleteQuestionApi } from '../../api/admin';
 import { queryClient, adminKeys, useAdminQuestions, useAdminCategories } from '../../api/queries';
@@ -222,7 +223,8 @@ export default function CategoryQuestions() {
               <section className="qz-question" aria-labelledby="ad-qv-text">
                 <div className="qz-question-box">
                   <p className="qz-eyebrow">Question {String(current + 1).padStart(2, '0')}</p>
-                  <h1 id="ad-qv-text" className="qz-question-text">{question.text}</h1>
+                  <h1 id="ad-qv-text" className="qz-question-text"><MathText text={question.text} /></h1>
+                  <QuestionFigure id={question.image} />
                   {!showAnswers && <p className="qz-hint">{question.options.length} options</p>}
                 </div>
 
@@ -232,7 +234,7 @@ export default function CategoryQuestions() {
                     return (
                       <div key={i} className={`qz-option ${correct ? 'is-selected' : ''}`}>
                         <span className="qz-option-letter">{OPTION_LETTERS[i]}</span>
-                        <span className="qz-option-text">{opt}</span>
+                        <MathText className="qz-option-text" text={opt} />
                         {correct && (
                           <span className="ad-qv-correct"><Icon name="check" size={16} /> Correct answer</span>
                         )}
@@ -243,7 +245,7 @@ export default function CategoryQuestions() {
 
                 {showAnswers && (
                   question.explanation ? (
-                    <p className="ad-qv-explain"><strong>Explanation:</strong> {question.explanation}</p>
+                    <p className="ad-qv-explain"><strong>Explanation:</strong> <MathText text={question.explanation} /></p>
                   ) : (
                     <p >
 
@@ -283,25 +285,26 @@ export default function CategoryQuestions() {
               {all.map((item, i) => (
                 <li key={item._id} id={`paper-q-${i}`} className={`ad-paper-q ${i === current ? 'is-current' : ''}`}>
                   <div className="ad-paper-q-head">
-                    <p className="ad-paper-q-text"><span className="ad-paper-q-num">{i + 1}.</span> {item.text}</p>
+                    <p className="ad-paper-q-text"><span className="ad-paper-q-num">{i + 1}.</span> <MathText text={item.text} /></p>
                     <button className="ad-icon-btn ad-paper-edit" onClick={() => setEditing({ question: item })} aria-label={`Edit question ${i + 1}`} title="Edit">
                       <Icon name="edit" size={14} />
                     </button>
                   </div>
+                  <QuestionFigure id={item.image} className="is-small" />
                   <ul className="ad-paper-options">
                     {item.options.map((opt, j) => {
                       const correct = showAnswers && opt === item.correctAnswer;
                       return (
                         <li key={j} className={correct ? 'is-correct' : ''}>
                           <span className="ad-paper-letter">{OPTION_LETTERS[j]}</span>
-                          <span>{opt}</span>
+                          <MathText text={opt} />
                           {correct && <Icon name="check" size={14} />}
                         </li>
                       );
                     })}
                   </ul>
                   {showAnswers && item.explanation && (
-                    <p className="ad-paper-explain"><strong>Explanation:</strong> {item.explanation}</p>
+                    <p className="ad-paper-explain"><strong>Explanation:</strong> <MathText text={item.explanation} /></p>
                   )}
                 </li>
               ))}

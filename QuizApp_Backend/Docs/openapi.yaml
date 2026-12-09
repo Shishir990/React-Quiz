@@ -38,6 +38,8 @@ tags:
     description: Accounts, sign-in and passwords
   - name: Categories
     description: Quiz topics. Everyone can list them; admins manage them.
+  - name: Figures
+    description: Pictures attached to questions (circuit diagrams, graphs). Stored in the database.
   - name: Topics
     description: Public topic pages (no sign-in) with a few sample questions, for visitors and search engines
   - name: Play
@@ -597,6 +599,53 @@ paths:
         '500': { $ref: '#/components/responses/ServerError' }
 
   # ── Categories ────────────────────────────────────────
+  /api/figures:
+    post:
+      tags: [Figures]
+      summary: Upload a question picture
+      description: |
+        PNG, JPEG, WebP or GIF, under 600 KB (the type is checked from the file itself; SVG is refused).
+        Put the returned id in a question's `image` field. 60 uploads an hour per visitor.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data: { type: string, description: 'A data URL, e.g. data:image/png;base64,iVBOR...' }
+      responses:
+        '201':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string }
+        '400': { description: Not a supported picture }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Over 600 KB }
+        '429': { description: Too many uploads }
+        '500': { $ref: '#/components/responses/ServerError' }
+  /api/figures/{id}:
+    get:
+      tags: [Figures]
+      summary: A question picture
+      description: The image itself. Public (topic pages and live games show it) and cached for a year, since a figure never changes.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: The picture
+          content:
+            image/png: {}
+            image/jpeg: {}
+            image/webp: {}
+            image/gif: {}
+        '404': { description: No such figure }
   /api/topics:
     get:
       tags: [Topics]

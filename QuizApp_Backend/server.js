@@ -124,6 +124,7 @@ app.use('/api', async (req, res, next) => {
 app.use('/api/auth',       require('./Routes/authRoutes'));
 app.use('/api/categories', require('./Routes/categoryRoutes'));
 app.use('/api/topics',     require('./Routes/topicRoutes'));
+app.use('/api/figures',    require('./Routes/figureRoutes'));
 app.use('/api/questions',  require('./Routes/questionRoutes'));
 app.use('/api/quizzes',    require('./Routes/quizRoutes'));
 app.use('/api/results',    require('./Routes/resultRoutes'));

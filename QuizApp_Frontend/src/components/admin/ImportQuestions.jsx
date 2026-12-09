@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react';
+import { MathText } from '../math';
 import { bulkCreateQuestionsApi } from '../../api/admin';
 import { parseCSV, checkRows, templateCSV, downloadFile, MAX_IMPORT } from '../../utils/csv';
 import { Icon, Modal } from '../ui';
@@ -124,7 +125,8 @@ export default function ImportQuestions({ categories, existing, defaultCategory 
               <p className="ad-import-step-title">Fill in the template</p>
               <p className="ad-muted">
                 One question per row. <strong>correct</strong> is the letter (A–F) or the exact answer text.
-                Difficulty and explanation are optional.
+                Difficulty and explanation are optional. For maths, write LaTeX between <strong>$</strong> signs,
+                e.g. <code>{'$\\frac{1}{2}mv^2$'}</code>; add figures to a question after importing.
               </p>
               <button className="ad-link ad-link-btn" onClick={downloadTemplate}>
                 <Icon name="arrow" size={13} /> Download template (.csv)
@@ -218,7 +220,7 @@ export default function ImportQuestions({ categories, existing, defaultCategory 
                           </span>
                         </td>
                         <td>
-                          <p className="ad-import-q">{item.text || <span className="ad-muted">(empty)</span>}</p>
+                          <p className="ad-import-q">{item.text ? <MathText text={item.text} /> : <span className="ad-muted">(empty)</span>}</p>
                           {item.error && <p className="ad-import-err">{item.error}</p>}
                           {status === 'duplicate' && <p className="ad-import-dup">Already in this category</p>}
                         </td>

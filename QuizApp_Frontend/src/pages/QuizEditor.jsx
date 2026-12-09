@@ -8,6 +8,7 @@ import { createUserQuizApi, updateUserQuizApi } from '../api/userQuizzes';
 import { QUIZ_LIMITS, blankQuestion, blankQuiz, editorQuiz, quizPayload, quizProblem } from '../utils/userQuiz';
 import { downloadFile, quizCSV } from '../utils/csv';
 import ImportCSV from '../components/builder/ImportCSV';
+import { MathField, FigurePicker } from '../components/math';
 import '../styles/Dashboard.css';
 import '../styles/Builder.css';
 
@@ -40,7 +41,7 @@ function Frame({ title, children }) {
 }
 
 // A question nobody has typed into yet (a fresh quiz starts with three of these)
-const isBlank = (q) => !q.text.trim() && q.options.every((o) => !o.trim()) && !q.explanation.trim();
+const isBlank = (q) => !q.text.trim() && q.options.every((o) => !o.trim()) && !q.explanation.trim() && !q.image;
 
 // "friday-office_trivia.csv" -> "friday office trivia"
 const titleFromFile = (name) => name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim().slice(0, QUIZ_LIMITS.TITLE);
@@ -246,15 +247,18 @@ function Editor({ id, initial, startWithImport }) {
                 </div>
               </div>
 
-              <textarea
+              <MathField
+                as="textarea"
+                toolbar
                 className="bd-input bd-question-text"
                 rows={2}
                 value={q.text}
-                onChange={(e) => setQuestion(i, { text: e.target.value })}
+                onChange={(text) => setQuestion(i, { text })}
                 maxLength={L.TEXT}
-                placeholder="Write the question"
+                placeholder="Write the question. Maths between $ signs, e.g. $\frac{1}{2}mv^2$"
                 aria-label={`Question ${i + 1}`}
               />
+              <FigurePicker value={q.image} onChange={(image) => setQuestion(i, { image })} disabled={busy} />
 
               <fieldset className="bd-options">
                 <legend className="bd-label">Options</legend>
@@ -268,10 +272,10 @@ function Editor({ id, initial, startWithImport }) {
                       aria-label={`Option ${LETTERS[k]} is correct`}
                     />
                     <span className="bd-option-letter" aria-hidden="true">{LETTERS[k]}</span>
-                    <input
+                    <MathField
                       className="bd-input"
                       value={o}
-                      onChange={(e) => setOption(i, k, e.target.value)}
+                      onChange={(value) => setOption(i, k, value)}
                       maxLength={L.OPTION}
                       placeholder={`Option ${LETTERS[k]}`}
                       aria-label={`Question ${i + 1}, option ${LETTERS[k]}`}
@@ -296,11 +300,11 @@ function Editor({ id, initial, startWithImport }) {
               </fieldset>
 
               <label className="bd-label" htmlFor={`bd-exp-${q.key}`}>Explanation <span className="bd-optional">optional, shown after the answer</span></label>
-              <input
+              <MathField
                 id={`bd-exp-${q.key}`}
                 className="bd-input"
                 value={q.explanation}
-                onChange={(e) => setQuestion(i, { explanation: e.target.value })}
+                onChange={(explanation) => setQuestion(i, { explanation })}
                 maxLength={L.EXPLANATION}
                 placeholder="Why is that the answer?"
               />

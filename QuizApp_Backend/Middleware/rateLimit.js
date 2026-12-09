@@ -88,3 +88,9 @@ exports.topicLimiter = limiter({
   minutes: 1, max: 60,
   message: 'Too many requests. Please wait a minute and try again.',
 });
+
+// Question pictures are stored in the database; stop anyone filling it up
+exports.figureUploadLimiter = limiter({
+  minutes: 60, max: 60,
+  message: 'Too many pictures uploaded. Please wait an hour and try again.',
+});

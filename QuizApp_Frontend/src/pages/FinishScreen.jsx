@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import '../styles/Finish.css';
 import { scoreTone } from '../utils/results';
 import { useProLocked } from '../api/queries';
+import { MathText } from '../components/math';
 
 export function Finish() {
   const { answersLog, Questions, secondsRemaining, totalTime, result, resloading, submitError, setResult, dispatch,highestScore, submitQuiz, retryQuiz } = useQuiz();
@@ -52,7 +53,7 @@ export function Finish() {
         <div className="answer-review">
           {result.answers?.map((a, i) => (
             <div key={i} className={`review-item ${a.isCorrect ? 'correct' : 'wrong'}`}>
-              <span>{i + 1}. {a.selectedOption || 'Not answered'}</span>
+              <span>{i + 1}. {a.selectedOption ? <MathText text={a.selectedOption} /> : 'Not answered'}</span>
               <span>{a.isCorrect ? '✓' : '✗'}</span>
             </div>
           ))}

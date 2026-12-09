@@ -136,8 +136,8 @@ function snapshot(room, userId) {
     serverNow: Date.now(),
     endsAt: room.status === 'question' || exam ? room.endsAt : null,
     // Exam: every question, without answers
-    questions: exam ? room.questions.map((x) => ({ text: x.text, options: x.options, difficulty: x.difficulty })) : null,
-    question: showQuestion ? { text: q.text, options: q.options, difficulty: q.difficulty } : null,
+    questions: exam ? room.questions.map((x) => ({ text: x.text, options: x.options, difficulty: x.difficulty, image: x.image || '' })) : null,
+    question: showQuestion ? { text: q.text, options: q.options, difficulty: q.difficulty, image: q.image || '' } : null,
     reveal: revealed ? {
       correctAnswer: q.correctAnswer,
       explanation: q.explanation || '',
@@ -362,7 +362,7 @@ async function saveGame(room) {
       seconds: room.mode === 'sync' ? room.seconds : undefined,
       totalSeconds: room.mode === 'exam' ? room.totalSeconds : undefined,
       questions: room.questions.map((q) => ({
-        text: q.text, options: q.options, correctAnswer: q.correctAnswer, explanation: q.explanation || '',
+        text: q.text, options: q.options, correctAnswer: q.correctAnswer, explanation: q.explanation || '', image: q.image || '',
       })),
       players: ranked.map(({ player, points, correct }, i) => ({
         user: player.id,
@@ -414,6 +414,7 @@ const toGameQuestion = (q) => ({
   correctAnswer: q.correctAnswer,
   explanation: q.explanation,
   difficulty: q.difficulty,
+  image: q.image || '',
 });
 
 // A random set from one of the shared categories
@@ -426,7 +427,7 @@ async function categoryQuestions(categoryId, count) {
   const sample = await Question.aggregate([
     { $match: { category: new mongoose.Types.ObjectId(categoryId) } },
     { $sample: { size: count + 10 } },
-    { $project: { text: 1, options: 1, correctAnswer: 1, explanation: 1, difficulty: 1 } },
+    { $project: { text: 1, options: 1, correctAnswer: 1, explanation: 1, difficulty: 1, image: 1 } },
   ]);
   const questions = sample.filter(isPlayable).slice(0, count).map(toGameQuestion);
   if (questions.length < LIMITS.MIN_QUESTIONS) {

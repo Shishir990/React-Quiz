@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Icon, Modal } from '../ui';
+import { MathField, FigurePicker } from '../math';
 
 const DIFFICULTIES = ['easy', 'medium', 'hard'];
 const MIN_OPTIONS = 2;
@@ -12,6 +13,7 @@ const blankForm = (category = '') => ({
   options: ['', '', '', ''],
   correct: 0, // index into options
   explanation: '',
+  image: '',
 });
 
 const formFrom = (q) => ({
@@ -21,6 +23,7 @@ const formFrom = (q) => ({
   options: [...q.options],
   correct: Math.max(0, q.options.indexOf(q.correctAnswer)),
   explanation: q.explanation || '',
+  image: q.image || '',
 });
 
 // Same checks as the server, so most mistakes show up before saving
@@ -62,6 +65,7 @@ function Form({ initial, categories, isEdit, onSave, onClose }) {
         options,
         correctAnswer: options[form.correct],
         explanation: form.explanation.trim(),
+        image: form.image,
       }, addAnother);
       // Keep category and difficulty so a batch of questions is quick to enter
       if (addAnother) setForm({ ...blankForm(form.category), difficulty: form.difficulty });
@@ -120,10 +124,24 @@ function Form({ initial, categories, isEdit, onSave, onClose }) {
           </div>
         </div>
 
-        <label className="ad-field">
-          <span>Question</span>
-          <textarea className="ad-input" rows={3} value={form.text} onChange={set('text')} placeholder="e.g. What is the capital of Australia?" />
-        </label>
+        <div className="ad-field">
+          <span id="q-text-label">Question</span>
+          <MathField
+            as="textarea"
+            toolbar
+            className="ad-input"
+            rows={3}
+            value={form.text}
+            onChange={(text) => setForm((f) => ({ ...f, text }))}
+            placeholder="e.g. Evaluate $\int_0^1 x^2\,dx$"
+            aria-labelledby="q-text-label"
+          />
+        </div>
+
+        <div className="ad-field">
+          <span>Figure <small>Optional: a circuit, graph or diagram shown with the question</small></span>
+          <FigurePicker value={form.image} onChange={(image) => setForm((f) => ({ ...f, image }))} disabled={busy} />
+        </div>
 
         <fieldset className="ad-field ad-options">
           <legend>Options <small>Select the correct answer</small></legend>
@@ -136,10 +154,10 @@ function Form({ initial, categories, isEdit, onSave, onClose }) {
                 onChange={() => setForm((f) => ({ ...f, correct: i }))}
                 aria-label={`Option ${i + 1} is the correct answer`}
               />
-              <input
+              <MathField
                 className="ad-input"
                 value={opt}
-                onChange={(e) => setOption(i, e.target.value)}
+                onChange={(value) => setOption(i, value)}
                 placeholder={`Option ${i + 1}`}
                 aria-label={`Option ${i + 1}`}
               />
@@ -164,7 +182,7 @@ function Form({ initial, categories, isEdit, onSave, onClose }) {
 
         <label className="ad-field">
           <span>Explanation <small>Optional, shown to players when they review their answers</small></span>
-          <textarea className="ad-input" rows={2} value={form.explanation} onChange={set('explanation')} />
+          <MathField as="textarea" className="ad-input" rows={2} value={form.explanation} onChange={(explanation) => setForm((f) => ({ ...f, explanation }))} />
         </label>
         {/* Lets Enter in a text input submit the form */}
         <button type="submit" hidden />

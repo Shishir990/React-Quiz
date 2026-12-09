@@ -8,6 +8,7 @@ const questionSchema = new mongoose.Schema({
   options:       [{ type: String, required: true }],
   correctAnswer: { type: String, required: true },   // must match one option
   explanation:   { type: String, default: '' },
+  image:         { type: String, default: '' },        // optional figure id (Models/Figure.js)
 });
 
 const userQuizSchema = new mongoose.Schema({

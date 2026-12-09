@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { readFigureId } = require('./figureController');
 const UserQuiz = require('../Models/UserQuiz');
 const serverError = require('../Utils/serverError');
 const inputError = require('../Utils/inputError');
@@ -20,7 +21,7 @@ const LIMITS = {
 const clean = (v) => (typeof v === 'string' ? v.trim() : '');
 
 // Pick and check the editable fields; returns { data } or { error }
-function readQuiz(body = {}) {
+async function readQuiz(body = {}) {
   const title = clean(body.title);
   const description = clean(body.description);
   if (!title) return { error: 'Give the quiz a title' };
@@ -49,7 +50,9 @@ function readQuiz(body = {}) {
     if (new Set(options.map((o) => o.toLowerCase())).size !== options.length) return { error: `${n}: two options are the same` };
     if (!options.includes(correctAnswer)) return { error: `${n}: mark which option is correct` };
     if (explanation.length > LIMITS.EXPLANATION) return { error: `${n}: keep the explanation under ${LIMITS.EXPLANATION} characters` };
-    questions.push({ text, options, correctAnswer, explanation });
+    const figure = await readFigureId(q.image);
+    if (figure.error) return { error: `${n}: ${figure.error}` };
+    questions.push({ text, options, correctAnswer, explanation, image: figure.image });
   }
   return { data: { title, description, questions } };
 }
@@ -86,7 +89,7 @@ exports.getOne = async (req, res) => {
 
 // POST /api/user-quizzes
 exports.create = async (req, res) => {
-  const { data, error } = readQuiz(req.body);
+  const { data, error } = await readQuiz(req.body);
   if (error) return res.status(400).json({ message: error });
   try {
     if (await UserQuiz.countDocuments({ owner: req.user._id }) >= LIMITS.MAX_QUIZZES) {
@@ -101,7 +104,7 @@ exports.create = async (req, res) => {
 
 // PUT /api/user-quizzes/:id: replaces the title, description and questions
 exports.update = async (req, res) => {
-  const { data, error } = readQuiz(req.body);
+  const { data, error } = await readQuiz(req.body);
   if (error) return res.status(400).json({ message: error });
   try {
     const quiz = await findMine(req);

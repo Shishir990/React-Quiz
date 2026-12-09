@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { MathText, QuestionFigure } from '../math';
 import Countdown, { HeaderClock } from './Countdown';
 import Scoreboard from './Scoreboard';
 import '../../styles/Pages.css';
@@ -169,7 +170,8 @@ function SyncView({ room, myId, offline, clockOffset, answeredCount, onAnswer, o
           <div className="qz-question-box">
             <p className="qz-eyebrow">Question {pad(room.index + 1)}{question.difficulty ? ` · ${question.difficulty}` : ''}</p>
             {!revealed && <Countdown endsAt={room.endsAt} seconds={room.seconds} clockOffset={clockOffset} />}
-            <h1 id="lv-question-text" className="qz-question-text">{question.text}</h1>
+            <h1 id="lv-question-text" className="qz-question-text"><MathText text={question.text} /></h1>
+            <QuestionFigure id={question.image} />
             <p className={`qz-hint ${hintTone}`} role={revealed || judged ? 'status' : undefined}>{hint}</p>
           </div>
 
@@ -184,14 +186,14 @@ function SyncView({ room, myId, offline, clockOffset, answeredCount, onAnswer, o
                 disabled={!canAnswer && option !== myAnswer}
               >
                 <span className="qz-option-letter">{LETTERS[i]}</span>
-                <span className="qz-option-text">{option}</span>
+                <MathText className="qz-option-text" text={option} />
                 {revealed && <span className="lv-option-count" aria-label={`${reveal.counts[i]} picked this`}>{reveal.counts[i]}</span>}
               </button>
             ))}
           </div>
 
           {message && <p className="lv-inline-error" role="alert">{message}</p>}
-          {revealed && reveal.explanation && <div className="lv-explain"><strong>Why:</strong> {reveal.explanation}</div>}
+          {revealed && reveal.explanation && <div className="lv-explain"><strong>Why:</strong> <MathText text={reveal.explanation} /></div>}
         </section>
 
         <div className="qz-footer">
@@ -313,7 +315,8 @@ function ExamView({ room, myId, offline, answerOf, answeredCount, setLocal, onEx
             <section className="qz-question" aria-labelledby="lv-question-text">
               <div className="qz-question-box">
                 <p className="qz-eyebrow">Question {pad(current + 1)} of {total}{question.difficulty ? ` · ${question.difficulty}` : ''}</p>
-                <h1 id="lv-question-text" className="qz-question-text">{question.text}</h1>
+                <h1 id="lv-question-text" className="qz-question-text"><MathText text={question.text} /></h1>
+                <QuestionFigure id={question.image} />
                 <p className="qz-hint">Select one answer. You can change it until you submit.</p>
               </div>
               <div className="qz-options" role="radiogroup" aria-label="Answer options">
@@ -329,7 +332,7 @@ function ExamView({ room, myId, offline, answerOf, answeredCount, setLocal, onEx
                       disabled={!canAnswer}
                     >
                       <span className="qz-option-letter">{LETTERS[i]}</span>
-                      <span className="qz-option-text">{option}</span>
+                      <MathText className="qz-option-text" text={option} />
                       {selected && (
                         <svg className="qz-option-check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                           <circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" />
