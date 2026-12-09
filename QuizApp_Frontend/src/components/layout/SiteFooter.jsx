@@ -6,6 +6,7 @@ export default function SiteFooter() {
     <footer className="lp-footer">
       <span>© {new Date().getFullYear()} Quizora</span>
       <nav aria-label="Footer">
+        <Link to="/topics">Quiz topics</Link>
         <Link to="/terms">Terms</Link>
         <Link to="/privacy">Privacy</Link>
         <Link to="/refunds">Refunds</Link>

@@ -38,6 +38,8 @@ tags:
     description: Accounts, sign-in and passwords
   - name: Categories
     description: Quiz topics. Everyone can list them; admins manage them.
+  - name: Topics
+    description: Public topic pages (no sign-in) with a few sample questions, for visitors and search engines
   - name: Play
     description: Questions for a quiz (answers hidden) and submitting it
   - name: Progress
@@ -595,6 +597,59 @@ paths:
         '500': { $ref: '#/components/responses/ServerError' }
 
   # ── Categories ────────────────────────────────────────
+  /api/topics:
+    get:
+      tags: [Topics]
+      summary: List public topics
+      description: Every category that has a description and at least 5 questions, sorted by name. No sign-in needed.
+      security: []
+      responses:
+        '200':
+          description: The topics
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Topic' }
+        '429': { description: Too many requests }
+        '500': { $ref: '#/components/responses/ServerError' }
+  /api/topics/{slug}:
+    get:
+      tags: [Topics]
+      summary: One public topic with its sample questions
+      description: The topic, the same 5 sample questions every time (with answers), and up to 4 other topics. No sign-in needed.
+      security: []
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string, example: general-knowledge }
+      responses:
+        '200':
+          description: The topic
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  topic: { $ref: '#/components/schemas/Topic' }
+                  sample:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        text: { type: string }
+                        options: { type: array, items: { type: string } }
+                        correctAnswer: { type: string }
+                        explanation: { type: string }
+                        difficulty: { type: string, enum: [easy, medium, hard] }
+                  related:
+                    type: array
+                    items: { $ref: '#/components/schemas/Topic' }
+        '404':
+          description: No such topic
+        '429': { description: Too many requests }
+        '500': { $ref: '#/components/responses/ServerError' }
   /api/categories:
     get:
       tags: [Categories]
@@ -2194,6 +2249,21 @@ components:
             createdBy: { type: string }
             createdAt: { type: string, format: date-time }
             updatedAt: { type: string, format: date-time }
+    Topic:
+      type: object
+      properties:
+        id: { type: string }
+        slug: { type: string, example: general-knowledge }
+        name: { type: string }
+        description: { type: string }
+        icon: { type: string }
+        questionCount: { type: integer }
+        byDifficulty:
+          type: object
+          properties:
+            easy: { type: integer }
+            medium: { type: integer }
+            hard: { type: integer }
     CategoryWithStats:
       allOf:
         - $ref: '#/components/schemas/Category'

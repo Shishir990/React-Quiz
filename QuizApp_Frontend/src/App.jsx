@@ -13,6 +13,7 @@ import ResultDetail from './pages/ResultDetail';
 import Leaderboard from './pages/Leaderboard';
 import Analytics from './pages/Analytics';
 import { Terms, Privacy, Refunds, Contact } from './pages/Policy';
+import { TopicsIndex, TopicPage } from './pages/Topics';
 import Premium from './pages/Premium';
 import Settings from './pages/Settings';
 import Live from './pages/Live';
@@ -52,6 +53,8 @@ function App() {
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/refunds" element={<Refunds />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/topics" element={<TopicsIndex />} />
+          <Route path="/topics/:slug" element={<TopicPage />} />
 
           <Route
             path="/dashboard"

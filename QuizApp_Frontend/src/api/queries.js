@@ -9,6 +9,8 @@ import { listUserQuizzesApi, getUserQuizApi } from './userQuizzes';
 import { getPastGamesApi, getPastGameApi } from './live';
 import { getFriendsApi, getNotificationsApi, searchUsersApi } from './social';
 import { getPlanApi } from './payments';
+import { getTopicsApi, getTopicApi } from './topics';
+import { prerenderedData } from '../utils/prerendered';
 
 export { queryClient };
 
@@ -30,6 +32,8 @@ export const queryKeys = {
   userSearch: (q) => ['friends', 'search', q],
   notifications: ['notifications'],
   plan: ['payments', 'plan'],
+  topics: ['topics'],
+  topic: (slug) => ['topics', slug],
 };
 
 // authFetch resolves with the server's error body instead of throwing,
@@ -67,6 +71,24 @@ export const useMyResults = () =>
     queryKey: queryKeys.myResults,
     queryFn: async () => expect(await getMyResultsApi(), Array.isArray, 'Could not load your results.'),
   });
+
+// Public topic pages. A pre-built page passes in the data it was built from.
+export const useTopics = () => useQuery({
+  queryKey: queryKeys.topics,
+  queryFn: getTopicsApi,
+  initialData: () => prerenderedData('/topics'),
+  initialDataUpdatedAt: 0, // built at deploy time: check for newer data in the background
+  staleTime: 10 * 60 * 1000,
+});
+
+export const useTopic = (slug) => useQuery({
+  queryKey: queryKeys.topic(slug),
+  queryFn: () => getTopicApi(slug),
+  initialData: () => prerenderedData(`/topics/${slug}`),
+  initialDataUpdatedAt: 0,
+  staleTime: 10 * 60 * 1000,
+  retry: (count, err) => err.status !== 404 && count < 2,
+});
 
 // Plan prices, and which plan the signed-in player has
 export const usePlan = () => useQuery({ queryKey: queryKeys.plan, queryFn: getPlanApi });

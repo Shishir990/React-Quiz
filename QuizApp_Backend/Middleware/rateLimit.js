@@ -82,3 +82,9 @@ exports.confirmLimiter = limiter({
   minutes: 15, max: 100,
   message: 'Too many requests. Please wait a few minutes.',
 });
+
+// The public topic pages need no sign-in; this only stops someone hammering them
+exports.topicLimiter = limiter({
+  minutes: 1, max: 60,
+  message: 'Too many requests. Please wait a minute and try again.',
+});

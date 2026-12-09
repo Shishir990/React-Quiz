@@ -1,0 +1,82 @@
+/* ════ Public topic pages (/topics, /topics/:slug) ════ */
+
+.tp { max-width: 860px; margin: 0 auto; padding: 28px 0 72px; }
+
+.tp-crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--th-on-dark-muted); }
+.lp .tp-crumbs a:hover { color: var(--th-on-dark); }
+.tp-crumbs [aria-current] { color: var(--th-on-dark-2); }
+
+.tp-title { margin: 18px 0 0; font-size: clamp(30px, 4.2vw, 44px); font-weight: 800; line-height: 1.1; letter-spacing: -0.025em; }
+.tp-lead { margin: 12px 0 0; max-width: 640px; font-size: 16.5px; line-height: 1.6; color: var(--th-on-dark-2); }
+.tp-meta { margin: 10px 0 0; font-size: 13.5px; color: var(--th-on-dark-muted); text-transform: none; }
+
+.tp-head { display: flex; gap: 20px; align-items: flex-start; margin-bottom: 24px; }
+.tp-head-icon {
+  flex: none; display: grid; place-items: center; width: 64px; height: 64px; margin-top: 18px;
+  border: 1px solid var(--th-card-edge); border-radius: var(--radius-card, 8px); background: var(--th-card);
+  font-size: 32px;
+}
+
+.tp-h2 { margin: 48px 0 16px; font-size: 22px; font-weight: 800; letter-spacing: -0.015em; }
+
+/* Topic cards */
+.tp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
+.tp-h2 + .tp-grid { margin-top: 0; }
+.lp .tp-card {
+  display: flex; align-items: center; gap: 14px; min-height: 92px; padding: 16px 18px;
+  border: 1px solid var(--th-card-edge); border-radius: var(--radius-card, 8px); background: var(--th-card);
+  transition: border-color 0.15s;
+}
+.lp .tp-card:hover { border-color: var(--acc); }
+.tp-card > svg { flex: none; color: var(--th-on-dark-muted); }
+.tp-card-icon { flex: none; font-size: 28px; width: 40px; text-align: center; }
+.tp-card-body { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.tp-card-name { font-size: 16px; font-weight: 700; color: var(--th-on-dark); }
+.tp-card-text { font-size: 13.5px; color: var(--th-on-dark-2); }
+.tp-card-meta { font-size: 12.5px; color: var(--th-on-dark-muted); }
+
+/* Sample questions */
+.tp-questions { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.tp-q {
+  padding: 18px 20px;
+  border: 1px solid var(--th-card-edge); border-radius: var(--radius-card, 8px); background: var(--th-card);
+}
+.tp-q-text { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.5; color: var(--th-on-dark); }
+.tp-q-num { color: var(--acc); margin-right: 4px; }
+.tp-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.tp-options li {
+  display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+  border: 1px solid var(--th-card-edge); border-radius: 3px; background: var(--th-card-2, transparent);
+  font-size: 14.5px; color: var(--th-on-dark-2);
+}
+.tp-letter {
+  flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 3px;
+  background: var(--th-deep, rgba(127, 127, 127, 0.15)); color: var(--th-on-dark-muted);
+  font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+}
+.tp-answer { margin-top: 12px; font-size: 14.5px; color: var(--th-on-dark-2); }
+.tp-answer summary { width: fit-content; cursor: pointer; font-weight: 600; color: var(--acc); }
+.tp-answer p { margin: 8px 0 0; line-height: 1.55; }
+.tp-answer strong { color: var(--th-on-dark); }
+
+/* Call to action after the questions */
+.tp-cta {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 32px; padding: 24px;
+  border: 1px solid rgba(var(--acc-rgb), 0.45); border-radius: var(--radius-card, 8px); background: rgba(var(--acc-rgb), 0.07);
+}
+.tp-cta h2 { margin: 0; font-size: 20px; font-weight: 800; }
+.tp-cta p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.55; color: var(--th-on-dark-2); }
+
+.tp-all { margin: 16px 0 0; font-size: 14px; }
+.lp .tp-all a { display: inline-flex; align-items: center; gap: 6px; color: var(--acc); font-weight: 600; }
+
+/* Loading placeholders */
+.tp-card.is-skeleton, .tp-q.is-skeleton { min-height: 92px; margin-bottom: 12px; opacity: 0.6; }
+
+@media (max-width: 640px) {
+  .tp-grid, .tp-options { grid-template-columns: minmax(0, 1fr); }
+  .tp-head { gap: 14px; }
+  .tp-head-icon { width: 48px; height: 48px; font-size: 24px; }
+  .tp-cta { flex-direction: column; align-items: stretch; padding: 20px; }
+  .tp-cta .lp-btn, .tp > .lp-btn { width: 100%; white-space: normal; text-align: center; }
+}

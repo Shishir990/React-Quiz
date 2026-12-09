@@ -5,16 +5,19 @@ import { copyFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import process from 'node:process'
+import { prerender } from './build/prerender.js'
 
 // Client-side pages. Each gets its own copy of index.html in the build so a
 // refresh or direct link (e.g. /dashboard) finds a real file on the host
 // instead of a 404. Keep in sync with the <Route> paths in src/App.jsx.
-const SPA_ROUTES = ['login', 'register', 'forgot-password', 'reset-password', 'confirm-email', 'terms', 'privacy', 'refunds', 'contact', 'dashboard', 'quizzes', 'results', 'analytics', 'leaderboard', 'friends', 'live', 'live/history', 'live/history/game', 'builder', 'builder/edit', 'premium', 'settings', 'settings/sessions', 'error', 'quiz', 'finish', 'admin', 'admin/questions', 'admin/questions/category', 'admin/categories', 'admin/users']
+const SPA_ROUTES = ['login', 'register', 'forgot-password', 'reset-password', 'confirm-email', 'terms', 'privacy', 'refunds', 'contact', 'topics', 'dashboard', 'quizzes', 'results', 'analytics', 'leaderboard', 'friends', 'live', 'live/history', 'live/history/game', 'builder', 'builder/edit', 'premium', 'settings', 'settings/sessions', 'error', 'quiz', 'finish', 'admin', 'admin/questions', 'admin/questions/category', 'admin/categories', 'admin/users']
 
+// Then the public pages are pre-built over their copies (build/prerender.js). One
+// plugin, because Rollup runs closeBundle hooks of different plugins in parallel.
 const spaRouteCopies = () => ({
   name: 'spa-route-copies',
   apply: 'build',
-  closeBundle() {
+  async closeBundle() {
     const dist = fileURLToPath(new URL('./dist', import.meta.url))
     const index = join(dist, 'index.html')
     for (const route of SPA_ROUTES) {
@@ -23,6 +26,8 @@ const spaRouteCopies = () => ({
     }
     // Fallback page for any other unknown path
     copyFileSync(index, join(dist, '404.html'))
+
+    await prerender({ root: fileURLToPath(new URL('.', import.meta.url)), dist })
   },
 })
 
