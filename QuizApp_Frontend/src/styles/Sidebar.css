@@ -166,3 +166,47 @@ html:not([data-theme='light']) .db-wrapper .db-sidebar {
 @media (max-width: 1200px) {
   .db-plan-dot { display: grid; }
 }
+
+/* ── Paid features this player doesn't have yet ── */
+/* Sidebar tag on Analytics (Premium) and Friends (Pro) */
+.db-nav-plan {
+  margin-left: auto;
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 0 6px; border-radius: 999px;
+  border: 1px solid rgba(var(--acc-rgb), 0.45);
+  color: var(--th-on-dark-muted);
+  font-size: 10px; font-weight: 700; line-height: 16px;
+}
+.db-wrapper .db-nav-item .db-nav-plan svg { color: inherit; fill: currentColor; }
+
+/* Dashboard card advertising Pro; uses the daily challenge card's look */
+.db-wrapper .db-pro-card { position: relative; margin-bottom: 24px; padding-right: 44px; }
+.db-pro-close {
+  position: absolute; top: 10px; right: 10px;
+  display: grid; place-items: center; width: 26px; height: 26px;
+  border: none; border-radius: 8px; background: transparent;
+  color: var(--th-on-dark-muted); cursor: pointer;
+}
+.db-pro-close:hover { background: var(--th-surface-hover); color: var(--th-on-dark); }
+@media (max-width: 640px) {
+  .db-wrapper .db-pro-card { padding-right: 16px; }
+}
+
+/* After a passed quiz: challenge a friend (or see Pro) */
+.result-promo {
+  width: 100%; max-width: 480px;
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: 12px;
+  border: 1px solid rgba(var(--acc-rgb), 0.45);
+  background: rgba(var(--acc-rgb), 0.08);
+}
+.result-promo p { flex: 1; margin: 0; font-size: 13px; color: var(--th-on-dark); }
+.result-promo button {
+  flex: none; padding: 8px 14px; border: none; border-radius: var(--radius-ctl, 10px);
+  background: var(--acc); color: var(--acc-ink);
+  font-family: var(--font-sans); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.result-promo button:hover { background: var(--acc-strong); }
+@media (max-width: 480px) {
+  .result-promo { flex-direction: column; align-items: stretch; text-align: center; }
+}

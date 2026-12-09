@@ -78,6 +78,12 @@ export const useProLocked = () => {
   return !!data?.enabled && !data.pro;
 };
 
+// Analytics needs Premium; same rules as useProLocked
+export const usePremiumLocked = () => {
+  const { data } = usePlan();
+  return !!data?.enabled && !data.premium;
+};
+
 // The signed-in player's paid plan: 'Pro', 'Premium' or null
 export const usePlanName = () => {
   const { data } = usePlan();

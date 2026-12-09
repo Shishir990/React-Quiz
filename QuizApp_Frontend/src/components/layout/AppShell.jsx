@@ -4,7 +4,7 @@ import { useQuiz } from '../../context/QuizContext';
 import { initialsOf } from '../../utils/format';
 import { Icon, ThemeToggle, Logo, PlanBadge } from '../ui';
 import NotificationBell from '../social/NotificationBell';
-import { useFriends, usePlanName } from '../../api/queries';
+import { useFriends, usePlanName, usePremiumLocked, useProLocked } from '../../api/queries';
 import '../../styles/Dashboard.css';
 
 // Sidebar groups, each under a small heading
@@ -15,7 +15,7 @@ const NAV_GROUPS = [
       { label: 'Dashboard', icon: 'dashboard', to: '/dashboard' },
       { label: 'My Quizzes', icon: 'quizzes', to: '/quizzes' },
       { label: 'Results', icon: 'results', to: '/results' },
-      { label: 'Analytics', icon: 'pie', to: '/analytics' },
+      { label: 'Analytics', icon: 'pie', to: '/analytics', plan: 'Premium' },
       { label: 'Leaderboard', icon: 'trophy', to: '/leaderboard' },
     ],
   },
@@ -23,7 +23,7 @@ const NAV_GROUPS = [
     label: 'Activity',
     items: [
       { label: 'Live game', icon: 'play', to: '/live' },
-      { label: 'Friends', icon: 'users', to: '/friends', badge: 'requests' },
+      { label: 'Friends', icon: 'users', to: '/friends', badge: 'requests', plan: 'Pro' },
       { label: 'Quiz builder', icon: 'edit', to: '/builder' },
     ],
   },
@@ -95,12 +95,19 @@ function TopSearch() {
   );
 }
 
-function NavItem({ item, badges }) {
+// `locked` names the plans this player doesn't have yet, e.g. { Premium: true }.
+// A locked item still opens: its page says what the plan adds.
+function NavItem({ item, badges, locked }) {
   const count = item.badge ? badges[item.badge] : 0;
   const content = (
     <>
       <Icon name={item.icon} size={17} />{item.label}
       {count > 0 && <span className="db-nav-badge" aria-label={`${count} waiting`}>{count > 9 ? '9+' : count}</span>}
+      {count === 0 && locked[item.plan] && (
+        <span className="db-nav-plan" title={`Part of ${item.plan}`}>
+          <Icon name="star" size={9} />{item.plan}
+        </span>
+      )}
     </>
   );
   if (!item.to) return <a className="db-nav-item" href="#">{content}</a>;
@@ -216,6 +223,7 @@ export default function AppShell({ title, children }) {
   // Friend requests waiting for an answer, shown on the Friends item
   const { data: friendLists } = useFriends({ enabled: !!user });
   const badges = { requests: friendLists?.incoming?.length || 0 };
+  const locked = { Premium: usePremiumLocked(), Pro: useProLocked() };
 
   return (
     <div className="db-wrapper">
@@ -249,7 +257,7 @@ export default function AppShell({ title, children }) {
           <div className="db-nav-group" key={group.label}>
             <p className="db-nav-label" id={`nav-${group.label.replace(/\s+/g, '-').toLowerCase()}`}>{group.label}</p>
             <nav className="db-nav" aria-labelledby={`nav-${group.label.replace(/\s+/g, '-').toLowerCase()}`}>
-              {group.items.filter((item) => !item.adminOnly || isAdmin).map((item) => <NavItem key={item.label} item={item} badges={badges} />)}
+              {group.items.filter((item) => !item.adminOnly || isAdmin).map((item) => <NavItem key={item.label} item={item} badges={badges} locked={locked} />)}
             </nav>
           </div>
         ))}

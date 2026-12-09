@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuiz } from '../context/QuizContext';
-import { useCategories, useMyResults, useLeaderboard } from '../api/queries';
+import { useCategories, useMyResults, useLeaderboard, useProLocked } from '../api/queries';
 import AppShell from '../components/layout/AppShell';
 import { greeting, initialsOf, timeAgo } from '../utils/format';
 import { addDays, dayKey } from '../utils/date';
@@ -13,6 +13,43 @@ import { Icon } from '../components/ui';
 import '../styles/Dashboard.css';
 
 const DAILY_GOAL = 3;
+
+// Closing the Pro card hides it for this many days
+const PRO_CARD_KEY = 'quizora.proCardHiddenAt';
+const PRO_CARD_HIDE_DAYS = 14;
+const proCardHidden = () => {
+  const at = Number(localStorage.getItem(PRO_CARD_KEY));
+  return !!at && Date.now() - at < PRO_CARD_HIDE_DAYS * 24 * 60 * 60 * 1000;
+};
+
+// Shown to players without Pro while plans can be bought
+function ProCard() {
+  const proLocked = useProLocked();
+  const [hidden, setHidden] = useState(proCardHidden);
+  if (!proLocked || hidden) return null;
+  const hide = () => {
+    localStorage.setItem(PRO_CARD_KEY, String(Date.now()));
+    setHidden(true);
+  };
+  return (
+    <section className="db-challenge db-pro-card" aria-labelledby="db-pro-title">
+      <div className="db-challenge-icon" aria-hidden="true">🤝</div>
+      <div className="db-challenge-body">
+        <p className="db-eyebrow">Quizora Pro</p>
+        <h2 id="db-pro-title" className="db-challenge-title">Play with your friends</h2>
+        <p className="db-challenge-text">
+          Search for players, add friends and invite them straight into your live games. Pro includes everything in Premium.
+        </p>
+      </div>
+      <Link className="db-btn-light db-challenge-btn" to="/premium">
+        See Pro <Icon name="arrow" size={15} />
+      </Link>
+      <button className="db-pro-close" onClick={hide} aria-label="Hide for now" title="Hide for now">
+        <Icon name="close" size={14} />
+      </button>
+    </section>
+  );
+}
 
 export default function Dashboard() {
   const { user, highestScore } = useQuiz();
@@ -169,6 +206,8 @@ export default function Dashboard() {
             </div>
           </section>
         </div>
+
+        <ProCard />
 
         {/* Bottom grid */}
         <div className="db-bottom">

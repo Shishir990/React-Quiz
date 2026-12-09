@@ -3,10 +3,19 @@ import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import '../styles/Finish.css';
 import { scoreTone } from '../utils/results';
+import { useProLocked } from '../api/queries';
 
 export function Finish() {
   const { answersLog, Questions, secondsRemaining, totalTime, result, resloading, submitError, setResult, dispatch,highestScore, submitQuiz, retryQuiz } = useQuiz();
   const navigate = useNavigate();
+  const proLocked = useProLocked();
+
+  // Leave the quiz for another page, clearing it as the buttons below do
+  const leaveTo = (path) => {
+    dispatch({ type: "HardReset" });
+    setResult(null);
+    navigate(path);
+  };
 
   const categoryId = Questions[0]?.category?._id || Questions[0]?.category;
 
@@ -48,6 +57,19 @@ export function Finish() {
             </div>
           ))}
         </div>
+
+        {result.passed && (
+          <div className="result-promo">
+            <p>
+              {proLocked
+                ? `Think a friend can beat ${result.percentage}%? With Pro you can invite them to a live game.`
+                : `Think a friend can beat ${result.percentage}%? Host a live game and invite them.`}
+            </p>
+            <button onClick={() => leaveTo(proLocked ? '/premium' : '/live')}>
+              {proLocked ? 'See Pro' : 'Challenge a friend'}
+            </button>
+          </div>
+        )}
 
         <div className="result-actions">
           <button onClick={handleReset}>Try Again</button>
