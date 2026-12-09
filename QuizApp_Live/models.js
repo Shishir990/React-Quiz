@@ -9,6 +9,7 @@ const User = mongoose.model('User', new mongoose.Schema({
   name: String,
   isActive: { type: Boolean, default: true },
   premiumUntil: Date,
+  role: String,
   tokenVersion: { type: Number, default: 0 },
 }, { strict: false }));
 

@@ -98,28 +98,30 @@ export default function Premium() {
             <PlanCard
               id="premium" name="Premium" features={PREMIUM_FEATURES}
               cost={price(plan.plans.premium.amount, plan.currency)} period={`for ${plan.days} days`}
-              until={plan.premium ? plan.premiumUntil : null} days={plan.days}
+              until={plan.premium ? plan.premiumUntil : null} days={plan.days} admin={plan.admin}
             >
               {plan.premium && !plan.pro && (
                 <button className="db-btn-light pr-buy" onClick={() => navigate('/analytics')}>
                   Open analytics <Icon name="arrow" size={15} />
                 </button>
               )}
-              {plan.pro ? <p className="pr-included">Included in Pro</p>
-                : plan.enabled && buyButton('premium', 'Premium', plan.premium)}
+              {plan.admin ? <p className="pr-included">Included for admins</p>
+                : plan.pro ? <p className="pr-included">Included in Pro</p>
+                  : plan.enabled && buyButton('premium', 'Premium', plan.premium)}
             </PlanCard>
 
             <PlanCard
               id="pro" name="Pro" features={PRO_FEATURES}
               cost={price(plan.plans.pro.amount, plan.currency)} period={`for ${plan.days} days`}
-              until={plan.pro ? plan.proUntil : null} days={plan.days}
+              until={plan.pro ? plan.proUntil : null} days={plan.days} admin={plan.admin}
             >
               {plan.pro && (
                 <button className="db-btn-light pr-buy" onClick={() => navigate('/friends')}>
                   Find friends <Icon name="arrow" size={15} />
                 </button>
               )}
-              {plan.enabled && buyButton('pro', 'Pro', plan.pro)}
+              {plan.admin ? <p className="pr-included">Included for admins</p>
+                : plan.enabled && buyButton('pro', 'Pro', plan.pro)}
             </PlanCard>
           </div>
 
@@ -138,14 +140,17 @@ export default function Premium() {
 }
 
 // One plan. With `until`, it's active and shows the time left instead of the price.
-function PlanCard({ id, name, features, cost, period, until, days, children }) {
+// Admins have every paid plan with no end date, unless they also bought it.
+function PlanCard({ id, name, features, cost, period, until, days, admin, children }) {
+  const adminOnly = admin && id !== 'free' && !until;
   return (
     <section className={`db-panel pr-plan is-${id}`} aria-labelledby={`pr-${id}`}>
       <div className="pr-top">
         <h2 id={`pr-${id}`} className="pr-name">{id !== 'free' && <Icon name="star" size={14} />} {name}</h2>
-        {until && <span className="pr-badge">Active</span>}
+        {(until || adminOnly) && <span className="pr-badge">Active</span>}
       </div>
-      {until ? <TimeLeft until={until} days={days} /> : <p className="pr-price">{cost} <span>{period}</span></p>}
+      {adminOnly ? <p className="pr-price">Free <span>as an admin</span></p>
+        : until ? <TimeLeft until={until} days={days} /> : <p className="pr-price">{cost} <span>{period}</span></p>}
       <ul className="pr-list">
         {features.map((f) => <li key={f.title}><Icon name={f.icon} size={14} /> {f.title}</li>)}
       </ul>

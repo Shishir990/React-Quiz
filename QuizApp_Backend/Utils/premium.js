@@ -10,9 +10,12 @@ const PLANS = {
 // Without Razorpay keys nobody could buy a plan, so nothing is locked
 const paymentsEnabled = () => !!(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
 
+// Admins get every paid feature without buying a plan (the live server checks this too)
+const isAdmin = (user) => user.role === 'admin';
+
 // Buying Pro extends both dates, so a Pro player always passes isPremium too
-// (here and on the live server, which only looks at premiumUntil)
-const isPremium = (user) => !!user.premiumUntil && user.premiumUntil > new Date();
-const isPro = (user) => !!user.proUntil && user.proUntil > new Date();
+// (here and on the live server, which looks at premiumUntil and role)
+const isPremium = (user) => isAdmin(user) || (!!user.premiumUntil && user.premiumUntil > new Date());
+const isPro = (user) => isAdmin(user) || (!!user.proUntil && user.proUntil > new Date());
 
 module.exports = { CURRENCY, DAYS, PLANS, paymentsEnabled, isPremium, isPro };

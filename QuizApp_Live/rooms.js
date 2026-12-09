@@ -449,11 +449,11 @@ async function customQuestions(quizId, userId) {
 }
 
 // How many players this host's room can hold. Read when the room is made, so
-// Premium bought a moment ago counts.
+// Premium bought a moment ago counts. Admins always get the Premium limit.
 async function playerLimit(userId) {
   if (FREE_MAX_PLAYERS === LIMITS.MAX_PLAYERS) return LIMITS.MAX_PLAYERS;
-  const host = await User.findById(userId).select('premiumUntil').lean();
-  return host?.premiumUntil > new Date() ? LIMITS.MAX_PLAYERS : FREE_MAX_PLAYERS;
+  const host = await User.findById(userId).select('premiumUntil role').lean();
+  return host?.role === 'admin' || host?.premiumUntil > new Date() ? LIMITS.MAX_PLAYERS : FREE_MAX_PLAYERS;
 }
 
 async function create(io, socket, payload) {

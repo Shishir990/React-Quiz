@@ -58,6 +58,7 @@ exports.plan = (req, res) => {
     premiumUntil: req.user.premiumUntil || null,
     pro: isPro(req.user),
     proUntil: req.user.proUntil || null,
+    admin: req.user.role === 'admin', // has every plan's features without paying
   });
 };
 
