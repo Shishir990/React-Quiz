@@ -19,7 +19,7 @@ export default function LiveGameDetail() {
   const { data: game, isPending, error } = usePastGame(id);
 
   const back = (
-    <button className="db-btn-ghost" onClick={() => navigate('/live/history')}>
+    <button className="db-btn-ghost" onClick={() => navigate('/live?tab=past')}>
       <Icon name="back" size={15} /> Past games
     </button>
   );

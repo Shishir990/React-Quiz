@@ -1,59 +1,91 @@
 /* ════ Results pages ════ */
 
-.rs-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-}
+/* ── Summary: four stat cards, the dashboard layout (label left, number right),
+   just a little shorter ── */
+.db-wrapper .db-stats.rs-stats { margin-bottom: 16px; }
+.db-wrapper .db-stats.rs-stats .db-stat-card { padding: 16px 18px; }
+.db-wrapper .db-stats.rs-stats .db-stat-value { font-size: 24px; }
+/* Notes stay on one line; a long quiz name in one is cut with "…" */
+.db-wrapper .db-stats.rs-stats .db-stat-trend { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Highest score: rose, a colour none of the other stats use */
+.db-stat-card.tone-rose { --tone: #E11D48; --tone-bg: #FFE4E6; }
+.db-stats:not(.is-graded) .db-stat-card.tone-rose { --stat: #FB7185; }
 
 /* ── History ── */
-.rs-filters {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 14px;
+.db-main .rs-panel { padding: 14px 16px; }
+/* Title and count on the left, every filter on the right of the same row.
+   Searching is done from the top bar (it writes ?q=). */
+.rs-head {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 10px 16px; margin-bottom: 10px;
 }
-.rs-selects { display: flex; flex-wrap: wrap; gap: 8px; }
+.rs-head-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; min-width: 0; }
+.rs-head .db-section-sub { margin: 0; }
 
-.rs-list { list-style: none; margin: 0; padding: 0; }
-.rs-item { color: inherit; text-decoration: none; }
-.rs-item .db-recent-meta { flex-wrap: wrap; row-gap: 4px; }
-.rs-chev { color: var(--faint); flex-shrink: 0; transition: transform 0.15s, color 0.15s; }
-.rs-item:hover .rs-chev,
-.rs-item:focus-visible .rs-chev { color: var(--acc, #059669); transform: translateX(3px); }
+.rs-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-left: auto; }
+.rs-selects { display: flex; flex-wrap: wrap; gap: 6px; }
+.rs-filters .pg-chips { padding: 2px; }
+.rs-filters .pg-chip { min-height: 28px; padding: 0 10px; font-size: 12.5px; }
+.rs-filters .pg-select { min-height: 32px; padding: 0 30px 0 10px; font-size: 12.5px; background-position: right 10px center; }
 
-.rs-more { width: 100%; justify-content: center; margin-top: 12px; border: 1px solid #DCE3EB; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; }
-
-/* ── By category ── */
-.rs-cats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.rs-cat {
+/* History table: one row per attempt, each row its own shaded strip (no lines
+   between rows); the whole row opens the attempt.
+   Pages.css styles bare table/thead/td elements app-wide (white background,
+   borders, a green header), so every one of those is reset here. */
+.rs-table-wrap { overflow-x: auto; }
+.rs-table {
   width: 100%;
-  display: flex; align-items: center; gap: 12px;
-  padding: 10px 12px;
-  border: 1px solid transparent;
-  border-radius: 14px;
-  background: #F8FAFC;
-  font: inherit; text-align: left; color: inherit;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  border: none; border-radius: 0; overflow: visible; background: transparent;
+  border-collapse: separate; border-spacing: 0 10px;
+  margin-top: -6px; /* most of the spacing above the first row */
+  font-size: 13px;
 }
-.rs-cat:hover { background: #fff; border-color: #E3E9F0; }
-.rs-cat.is-active { background: #fff; border-color: var(--acc, #059669); box-shadow: 0 0 0 3px rgba(var(--acc-rgb, 5, 150, 105), 0.12); }
-.rs-cat-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.rs-cat-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.rs-cat-name { font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rs-cat-best { font-size: 13px; font-weight: 700; color: var(--ink); }
-.rs-cat-meta { font-size: 11px; color: var(--muted); }
+.rs-table thead tr { background: transparent; color: inherit; }
+.rs-table th {
+  padding: 8px 18px 0;
+  border: none; background: transparent;
+  text-align: left; white-space: nowrap;
+  font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--acc, #059669);
+}
+.rs-table td {
+  padding: 16px 18px;
+  border: none;
+  background: var(--th-card-2, #F1F5F9);
+  vertical-align: middle; white-space: nowrap;
+  font-size: 13px;
+  color: var(--th-on-dark, var(--ink));
+  transition: background 0.12s;
+}
+.rs-table td:first-child { border-radius: 10px 0 0 10px; }
+.rs-table td:last-child { border-radius: 0 10px 10px 0; }
+.rs-table tbody tr { cursor: pointer; background: transparent; }
+.rs-table tbody tr:hover { background: transparent; }
+.rs-table tbody tr:hover td { background: var(--th-card-2-hover, #E2E8F0); }
+.rs-table .rs-num { text-align: right; font-variant-numeric: tabular-nums; }
+.rs-strong { font-weight: 700; }
 
-/* Average as a filled bar, best as a tick */
-.rs-bar { position: relative; height: 6px; border-radius: 999px; background: #E2E8F0; }
-.rs-bar-avg { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--acc-soft, #6EE7B7); }
-.rs-bar-best {
-  position: absolute; top: -3px; width: 3px; height: 12px;
-  margin-left: -1.5px;
-  border-radius: 2px;
-  background: var(--acc-strong, #047857);
+.rs-quiz { display: inline-flex; align-items: center; gap: 10px; color: inherit; font-weight: 700; text-decoration: none; }
+.rs-quiz:hover { color: var(--acc, #059669); }
+.rs-quiz-icon {
+  display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0;
+  border: 1px solid var(--th-card-edge, #E3E9F0); border-radius: 8px;
+  background: var(--th-card, #fff); font-size: 16px;
 }
+
+/* Passed / Not passed: plain bold text with a tick or cross, no colour */
+.rs-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--th-on-dark, var(--ink));
+  font-size: 13px; font-weight: 700; line-height: 1.3; white-space: nowrap;
+}
+
+.rs-chev-cell { width: 1%; color: var(--faint); }
+.rs-chev-cell svg { display: block; transition: transform 0.15s, color 0.15s; }
+.rs-table tbody tr:hover .rs-chev-cell { color: var(--acc, #059669); }
+.rs-table tbody tr:hover .rs-chev-cell svg { transform: translateX(3px); }
+
 
 /* ── Single result ── */
 .rs-back {
@@ -114,18 +146,17 @@
 }
 
 /* ── Responsive ── */
-@media (max-width: 1100px) {
-  .rs-layout { grid-template-columns: minmax(0, 1fr); }
-  /* Show the topic overview above the long history list */
-  .rs-layout > :last-child { order: -1; }
-}
 @media (max-width: 560px) {
-  .rs-filters { flex-direction: column; align-items: stretch; }
+  .rs-filters { flex-direction: column; align-items: stretch; width: 100%; margin-left: 0; }
   .rs-filters .pg-chips { display: flex; }
   .rs-filters .pg-chip { flex: 1; }
   .rs-selects .pg-select { flex: 1; }
-  .rs-chev { display: none; }
+  .rs-chev-cell { display: none; }
   .rs-summary { flex-wrap: wrap; }
   .rs-summary .db-btn-light { width: 100%; justify-content: center; }
   .rs-options { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Time is right-aligned and Date left-aligned: keep a clear gap between them */
+.rs-table .rs-date { padding-left: 56px; }
+@media (max-width: 760px) { .rs-table .rs-date { padding-left: 28px; } }

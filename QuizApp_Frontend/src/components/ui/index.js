@@ -11,3 +11,4 @@ export { ThemeToggle } from './ThemeToggle';
 export { PlanBadge } from './PlanBadge';
 export { Logo } from './Logo';
 export { TopProgress } from './TopProgress';
+export { Pagination } from './Pagination';

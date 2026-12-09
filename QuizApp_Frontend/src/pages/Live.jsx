@@ -9,9 +9,17 @@ import Setup from '../components/live/Setup';
 import Lobby from '../components/live/Lobby';
 import LiveQuizScreen from '../components/live/LiveQuizScreen';
 import Final from '../components/live/Final';
+import PastGames from '../components/live/PastGames';
 import '../styles/Dashboard.css';
 import '../styles/Leaderboard.css';
 import '../styles/Live.css';
+
+// Before a game: host one, join one, or look back at past ones (?tab=)
+const TABS = [
+  { value: 'host', label: 'Host game', icon: 'play' },
+  { value: 'join', label: 'Join game', icon: 'users' },
+  { value: 'past', label: 'Past games', icon: 'clock' },
+];
 
 const SUBTITLES = {
   lobby: 'Share the code. The game starts when the host is ready.',
@@ -28,6 +36,9 @@ export default function Live() {
   const myId = String(user?._id || user?.id || '');
   const [params, setParams] = useSearchParams();
   const urlCode = (params.get('code') || '').toUpperCase();
+  // An invite link (?code=) opens Join; otherwise Host, unless ?tab= says
+  const tab = TABS.some((t) => t.value === params.get('tab')) ? params.get('tab') : urlCode ? 'join' : 'host';
+  const openTab = (value) => setParams(value === 'host' ? {} : { tab: value }, { replace: true });
   const game = useLiveGame();
   const { room, connection } = game;
   const [confirmLeave, setConfirmLeave] = useState(false);
@@ -57,7 +68,7 @@ export default function Live() {
     game.join(urlCode).then((res) => {
       if (!res?.ok) {
         setJoinError(res?.message || 'Could not join that game.');
-        setParams({}, { replace: true });
+        setParams({ tab: 'join' }, { replace: true });
       }
     });
   }, [connection, room, urlCode, game, setParams]);
@@ -172,9 +183,19 @@ export default function Live() {
           <p className="db-section-sub">{room ? SUBTITLES[room.status] : 'Play a quiz with friends, everyone at the same time.'}</p>
         </div>
         {!room && (
-          <button className="db-btn-ghost" onClick={() => navigate('/live/history')}>
-            <Icon name="clock" size={15} /> Past games
-          </button>
+          <div className="pg-chips lv-tabs" role="tablist" aria-label="Live game">
+            {TABS.map((t) => (
+              <button
+                key={t.value}
+                role="tab"
+                className={`pg-chip ${tab === t.value ? 'is-active' : ''}`}
+                aria-selected={tab === t.value}
+                onClick={() => openTab(t.value)}
+              >
+                <Icon name={t.icon} size={14} /> {t.label}
+              </button>
+            ))}
+          </div>
         )}
         {room && (
           <div className="pg-head-actions">
@@ -217,8 +238,10 @@ export default function Live() {
           </button>
         </div>
       )}
-      {!room && (
+      {!room && tab === 'past' && <PastGames onHost={() => openTab('host')} />}
+      {!room && tab !== 'past' && (
         <Setup
+          show={tab}
           onCreate={game.create}
           onJoin={game.join}
           disabled={connection !== 'online'}

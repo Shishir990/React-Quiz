@@ -46,14 +46,45 @@ export default function Friends() {
         </div>
       )}
 
-      <div className="fr-grid">
-        <div className="fr-col">
+      <div className="fr-col">
           {proLocked ? (
             <section className="db-panel fr-panel">
               <div className="fr-panel-head"><h2 className="db-section-title">Find players</h2></div>
               <ProUpsell text="With Pro you can search for players, add them as friends and invite them to live games. You can still accept requests and join games you're invited to." />
             </section>
           ) : <FindPlayers actions={actions} report={report} />}
+
+          {/* Your friends: straight under the search */}
+          <section className="db-panel fr-panel">
+            <div className="fr-panel-head">
+              <h2 className="db-section-title">Your friends</h2>
+              {friends.length > 0 && <span className="db-pill">{friends.length}</span>}
+            </div>
+            {isLoading && <div className="fr-skeleton" aria-hidden="true" />}
+            {isError && (
+              <div className="fr-empty">
+                <p>{error.message}</p>
+                <button className="db-btn-ghost fr-btn" onClick={() => refetch()}>Try again</button>
+              </div>
+            )}
+            {data && !friends.length && (
+              <div className="fr-empty">
+                <span className="fr-empty-icon"><Icon name="users" size={22} /></span>
+                <p className="fr-empty-title">No friends yet</p>
+                <p>{proLocked
+                  ? 'Friend requests you accept will show up here.'
+                  : 'Search for players by name and send them a request. Once they accept, you can invite them to live games.'}</p>
+              </div>
+            )}
+            {friends.length > 0 && (
+              <ul className="fr-list">
+                {friends.map((f) => (
+                  <FriendRow key={f.id} friend={f} busy={actions.busy[f.id]} onPlay={proLocked ? null : () => playWith(f)}
+                    onRemove={async () => report(await actions.remove(f.id), `${f.name} was removed from your friends.`)} />
+                ))}
+              </ul>
+            )}
+          </section>
 
           {incoming.length > 0 && (
             <section className="db-panel fr-panel">
@@ -108,38 +139,6 @@ export default function Friends() {
               </ul>
             </section>
           )}
-        </div>
-
-        <section className="db-panel fr-panel">
-          <div className="fr-panel-head">
-            <h2 className="db-section-title">Your friends</h2>
-            {friends.length > 0 && <span className="db-pill">{friends.length}</span>}
-          </div>
-          {isLoading && <div className="fr-skeleton" aria-hidden="true" />}
-          {isError && (
-            <div className="fr-empty">
-              <p>{error.message}</p>
-              <button className="db-btn-ghost fr-btn" onClick={() => refetch()}>Try again</button>
-            </div>
-          )}
-          {data && !friends.length && (
-            <div className="fr-empty">
-              <span className="fr-empty-icon"><Icon name="users" size={22} /></span>
-              <p className="fr-empty-title">No friends yet</p>
-              <p>{proLocked
-                ? 'Friend requests you accept will show up here.'
-                : 'Search for players by name and send them a request. Once they accept, you can invite them to live games.'}</p>
-            </div>
-          )}
-          {friends.length > 0 && (
-            <ul className="fr-list">
-              {friends.map((f) => (
-                <FriendRow key={f.id} friend={f} busy={actions.busy[f.id]} onPlay={proLocked ? null : () => playWith(f)}
-                  onRemove={async () => report(await actions.remove(f.id), `${f.name} was removed from your friends.`)} />
-              ))}
-            </ul>
-          )}
-        </section>
       </div>
     </AppShell>
   );

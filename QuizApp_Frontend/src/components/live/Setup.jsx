@@ -67,8 +67,9 @@ function TimeChoice({ timing, value, custom, onPreset, onCustom }) {
 }
 
 // Before a game: host a new room (from a category or one of your own quizzes),
-// or join one with a code. `initialQuizId` preselects one of your quizzes.
-export default function Setup({ onCreate, onJoin, disabled, initialCode = '', initialQuizId = '' }) {
+// or join one with a code. `show` is 'host' or 'join' (the Live page's tab).
+// `initialQuizId` preselects one of your quizzes.
+export default function Setup({ show = 'host', onCreate, onJoin, disabled, initialCode = '', initialQuizId = '' }) {
   const { data: categories = [], isPending } = useCategories();
   const playable = categories.filter((c) => (c.questionCount ?? 0) >= MIN_QUESTIONS);
   const { data: myQuizzes = [], isPending: quizzesPending } = useUserQuizzes();
@@ -119,7 +120,8 @@ export default function Setup({ onCreate, onJoin, disabled, initialCode = '', in
   return (
     <>
       {message && <div className="db-error-msg lv-msg" role="alert">{message}</div>}
-      <div className="lv-setup">
+      <div className="lv-setup is-single">
+        {show === 'host' && (
         <form className="db-panel lv-card" onSubmit={host}>
           <div className="lv-card-head">
             <span className="lv-card-icon"><Icon name="play" size={18} /></span>
@@ -240,7 +242,9 @@ export default function Setup({ onCreate, onJoin, disabled, initialCode = '', in
             {busy === 'host' ? 'Creating…' : 'Create room'} <Icon name="arrow" size={15} />
           </button>
         </form>
+        )}
 
+        {show === 'join' && (
         <form className="db-panel lv-card" onSubmit={join}>
           <div className="lv-card-head">
             <span className="lv-card-icon"><Icon name="users" size={18} /></span>
@@ -269,6 +273,7 @@ export default function Setup({ onCreate, onJoin, disabled, initialCode = '', in
             {busy === 'join' ? 'Joining…' : 'Join game'} <Icon name="arrow" size={15} />
           </button>
         </form>
+        )}
       </div>
     </>
   );

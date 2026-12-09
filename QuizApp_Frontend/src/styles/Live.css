@@ -7,6 +7,12 @@
   align-items: start;
 }
 .lv-setup { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* One form at a time (the Host / Join tabs) */
+.lv-setup.is-single { grid-template-columns: minmax(0, 1fr); }
+
+/* Host game · Join game · Past games */
+.lv-tabs { display: inline-flex; flex-shrink: 0; }
+.lv-tabs .pg-chip { display: inline-flex; align-items: center; gap: 6px; }
 .lv-lobby { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .lv-final { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
 

@@ -318,9 +318,12 @@ body,
 .db-wrapper .db-recent-meta .db-tag::after { content: ' ·'; }
 
 /* ── 11. Leaderboard and admin overview ── */
-.lb-table tr.is-me td,
-.lb-table tr.is-me:hover td { background: rgba(var(--acc-rgb), 0.06); }
-.lb-table tr.is-me td:first-child { box-shadow: inset 2px 0 0 var(--acc); }
+/* The player's own row: a plain green tint, no edge line. It replaces the gold
+   rank-1 background too, so "You" always reads green. */
+.lb-table tr.is-me,
+.lb-table tr.is-me:hover { background: transparent; border-color: transparent; }
+.lb-table tr.is-me td { background: rgba(var(--acc-rgb), 0.14); }
+.lb-table tr.is-me:hover td { background: rgba(var(--acc-rgb), 0.2); }
 
 .ad-wrapper .ad-chart-bar { background: var(--acc); box-shadow: none; border-radius: 0; filter: none; }
 .ad-wrapper .ad-chart-grid span { border-color: var(--th-edge); }

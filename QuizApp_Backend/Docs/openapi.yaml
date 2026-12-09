@@ -2417,7 +2417,8 @@ components:
       properties:
         _id: { type: string }
         category: { $ref: '#/components/schemas/CategoryRef' }
-        score: { type: integer }
+        score: { type: integer, description: Correct answers }
+        total: { type: integer, description: Questions in the attempt (estimated for older results; 0 when unknown) }
         percentage: { type: integer }
         passed: { type: boolean }
         timeTaken: { type: integer, description: Seconds }
@@ -2444,6 +2445,7 @@ components:
                       correctAnswer: { type: string }
                       explanation: { type: string }
                       difficulty: { type: string }
+                      image: { type: string, nullable: true, description: Figure id }
     AnalyticsAttempt:
       type: object
       properties:

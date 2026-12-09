@@ -22,6 +22,8 @@ export default function ResultDetail() {
   const [filter, setFilter] = useState('all');
 
   const answers = (result?.answers || []).map((a, i) => ({ ...a, number: i + 1 }));
+  // Questions in the attempt: from the server, or the answers here for an older one
+  const total = Math.max(result?.total || 0, answers.length);
   const shown = answers.filter((a) => filter === 'all' || (filter === 'right' ? a.isCorrect : !a.isCorrect));
   const wrong = answers.filter((a) => !a.isCorrect).length;
   const playAgain = () => result?.category && navigate(`/quiz?category=${result.category._id}`);
@@ -61,7 +63,9 @@ export default function ResultDetail() {
                 <span className={`db-tag ${result.passed ? 'db-tag-pass' : 'db-tag-fail'}`}>
                   {result.passed ? 'Passed' : 'Not passed'}
                 </span>
-                <span>{result.score} of {answers.length} correct</span>
+                <span><b>{result.score}/{total}</b> marks</span>
+                <span className="pg-dot" aria-hidden="true">·</span>
+                <span>{result.score} of {total} questions correct</span>
                 <span className="pg-dot" aria-hidden="true">·</span>
                 <span>{formatDuration(result.timeTaken)}</span>
               </p>

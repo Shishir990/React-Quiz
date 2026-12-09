@@ -37,16 +37,31 @@ const NAV_GROUPS = [
   },
 ];
 
-// Top bar search: filters My Quizzes as you type (writes ?q=); on other pages,
-// Enter opens My Quizzes with the search. Ctrl K / ⌘K focuses it.
+// Pages the top bar searches in place (they read ?q=), and what it says there
+const SEARCH_IN_PLACE = {
+  '/quizzes': { placeholder: 'Search quizzes or topics…', label: 'Search quizzes' },
+  '/results': { placeholder: 'Search results by quiz, score or date…', label: 'Search your results' },
+};
+
+// Top bar search: on My Quizzes and Results it filters the page as you type
+// (writes ?q=); on other pages, Enter opens My Quizzes with the search.
+// Ctrl K / ⌘K focuses it.
 function TopSearch() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [params, setParams] = useSearchParams();
-  const onQuizzes = pathname === '/quizzes';
+  const here = SEARCH_IN_PLACE[pathname];
+  const query = here ? params.get('q') || '' : '';
   // Local text so fast typing never loses letters while the URL catches up
-  const [text, setText] = useState(() => (onQuizzes ? params.get('q') || '' : ''));
+  const [text, setText] = useState(query);
   const inputRef = useRef(null);
+
+  // The page cleared the search itself (e.g. "Clear filters"): empty the box too
+  const [lastQuery, setLastQuery] = useState(query);
+  if (lastQuery !== query) {
+    setLastQuery(query);
+    if (!query) setText('');
+  }
 
   useEffect(() => {
     const onKey = (e) => {
@@ -62,7 +77,7 @@ function TopSearch() {
 
   const change = (value) => {
     setText(value);
-    if (!onQuizzes) return;
+    if (!here) return;
     const next = new URLSearchParams(params);
     if (value.trim()) next.set('q', value); else next.delete('q');
     setParams(next, { replace: true });
@@ -76,15 +91,15 @@ function TopSearch() {
       role="search"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!onQuizzes && text.trim()) navigate('/quizzes?q=' + encodeURIComponent(text.trim()));
+        if (!here && text.trim()) navigate('/quizzes?q=' + encodeURIComponent(text.trim()));
       }}
     >
       <Icon name="search" size={16} />
       <input
         ref={inputRef}
         type="search"
-        placeholder="Search quizzes or topics…"
-        aria-label="Search quizzes"
+        placeholder={here?.placeholder || 'Search quizzes or topics…'}
+        aria-label={here?.label || 'Search quizzes'}
         className="db-search-input"
         value={text}
         onChange={(e) => change(e.target.value)}

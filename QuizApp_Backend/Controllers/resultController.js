@@ -6,6 +6,13 @@ const QuizProgress = require('../Models/QuizProgress');
 const serverError = require('../Utils/serverError');
 const { PASS_MARK } = require('../Utils/quizRules');
 
+// How many questions an attempt was served. Older results don't store it, so it is
+// worked back from the score (and is never fewer than the questions answered).
+const questionTotal = (r, answered = 0) => {
+  const estimated = r.percentage > 0 ? Math.round((r.score * 100) / r.percentage) : answered;
+  return Math.max(r.total ?? estimated, answered);
+};
+
 // What the client gets back after submitting (the same for a first submit and a repeat)
 const submitResponse = (r) => ({
   _id: r._id,
@@ -131,6 +138,7 @@ exports.myHistory = async (req, res) => {
       _id: r._id,
       category: r.quiz ? { _id: r.quiz._id, name: r.quiz.name, icon: r.quiz.icon } : null,
       score: r.score,
+      total: questionTotal(r),
       percentage: r.percentage,
       passed: r.passed,
       timeTaken: r.timeTaken,
@@ -155,9 +163,7 @@ exports.analytics = async (req, res) => {
 
     res.json(results.map((r) => {
       const answered = r.answers.length;
-      // Older results don't store how many questions were served; work it back from the score
-      const estimated = r.percentage > 0 ? Math.round((r.score * 100) / r.percentage) : answered;
-      const total = Math.max(r.total ?? estimated, answered);
+      const total = questionTotal(r, answered);
 
       const difficulty = { easy: { correct: 0, answered: 0 }, medium: { correct: 0, answered: 0 }, hard: { correct: 0, answered: 0 } };
       r.answers.forEach((a) => {
@@ -202,6 +208,7 @@ exports.getOne = async (req, res) => {
       _id: result._id,
       category: result.quiz ? { _id: result.quiz._id, name: result.quiz.name, icon: result.quiz.icon } : null,
       score: result.score,
+      total: questionTotal(result, result.answers.length),
       percentage: result.percentage,
       passed: result.passed,
       timeTaken: result.timeTaken,
@@ -216,6 +223,7 @@ exports.getOne = async (req, res) => {
           correctAnswer: a.question.correctAnswer,
           explanation: a.question.explanation,
           difficulty: a.question.difficulty,
+          image: a.question.image || null,
         } : null,
       })),
     });

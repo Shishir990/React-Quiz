@@ -1,0 +1,42 @@
+/* ════ Pagination footer (components/ui/Pagination.jsx) ════
+   "Showing 11–20 of 45" on the left; rows per page and page buttons on the right.
+   Theme variables have light fallbacks, so it reads in both modes. */
+.pgn { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin-top: 10px; }
+.pgn-count { margin: 0 2px; font-size: 12.5px; color: var(--th-on-dark-muted, var(--muted)); }
+.pgn-count b { color: var(--th-on-dark, var(--ink)); font-weight: 700; }
+
+.pgn-right { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+.pgn-size { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--th-on-dark-muted, var(--muted)); white-space: nowrap; }
+.pgn-size .pg-select { min-height: 32px; padding: 0 28px 0 10px; font-size: 12.5px; font-weight: 700; background-position: right 8px center; }
+
+.pgn-pages { display: flex; align-items: center; gap: 4px; }
+.pgn-page {
+  display: grid; place-items: center;
+  min-width: 32px; height: 32px; padding: 0 8px;
+  border: 1px solid var(--th-card-edge, #DCE3EB);
+  border-radius: var(--radius-ctl, 8px);
+  background: var(--th-card-2, #F1F5F9);
+  color: var(--th-on-dark, var(--ink));
+  font: inherit; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+.pgn-page:hover:not(:disabled):not(.is-active) { background: var(--th-card-2-hover, #E2E8F0); }
+.pgn-page.is-active { background: var(--acc, #059669); border-color: var(--acc, #059669); color: var(--acc-ink, #fff); cursor: default; }
+.pgn-page:disabled { opacity: 0.4; cursor: default; }
+.pgn-page:focus-visible { outline: 2px solid var(--acc, #059669); outline-offset: 2px; }
+.pgn-gap { min-width: 20px; text-align: center; color: var(--th-on-dark-muted, var(--muted)); font-weight: 700; }
+
+/* "Go to" page box (shown when there are more than 3 pages) */
+.pgn-goto {
+  width: 52px; height: 32px; padding: 0 8px;
+  border: 1px solid var(--th-card-edge, #DCE3EB);
+  border-radius: var(--radius-ctl, 8px);
+  background: var(--th-card-2, #F1F5F9);
+  color: var(--th-on-dark, var(--ink));
+  font: inherit; font-size: 13px; font-weight: 700; text-align: center;
+  -moz-appearance: textfield;
+}
+.pgn-goto::-webkit-outer-spin-button,
+.pgn-goto::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.pgn-goto:focus { outline: none; border-color: var(--acc, #059669); }

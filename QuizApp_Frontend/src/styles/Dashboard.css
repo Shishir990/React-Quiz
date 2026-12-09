@@ -1115,6 +1115,10 @@
 
 /* Shared bits */
 .db-wrapper :focus-visible { outline: 2px solid var(--acc, #059669); outline-offset: 2px; }
+/* A search box shows focus on its own border (:focus-within), so the text field
+   inside it gets no second outline: that drew a box inside the box */
+.db-wrapper .db-search-input:focus,
+.db-wrapper .db-search-input:focus-visible { outline: none; box-shadow: none; }
 .db-sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
