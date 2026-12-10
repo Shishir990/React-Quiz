@@ -52,16 +52,22 @@ export function quizProblem(form) {
   if (form.questions.length > L.MAX_QUESTIONS) return { message: `Use at most ${L.MAX_QUESTIONS} questions.`, question: -1 };
 
   for (let i = 0; i < form.questions.length; i++) {
-    const q = form.questions[i];
-    const options = q.options.map((o) => o.trim());
-    const at = (message) => ({ message: `Question ${i + 1}: ${message}`, question: i });
-    if (!q.text.trim()) return at('write the question.');
-    if (q.text.trim().length > L.TEXT) return at(`keep it under ${L.TEXT} characters.`);
-    if (options.length < L.MIN_OPTIONS) return at(`add at least ${L.MIN_OPTIONS} options.`);
-    if (options.some((o) => !o)) return at('fill in every option, or remove the empty ones.');
-    if (options.some((o) => o.length > L.OPTION)) return at(`keep each option under ${L.OPTION} characters.`);
-    if (new Set(options.map((o) => o.toLowerCase())).size !== options.length) return at('two options are the same.');
-    if (q.explanation.trim().length > L.EXPLANATION) return at(`keep the explanation under ${L.EXPLANATION} characters.`);
+    const message = questionProblem(form.questions[i]);
+    if (message) return { message: `Question ${i + 1}: ${message}`, question: i };
   }
+  return null;
+}
+
+// What's wrong with one question ("write the question."), or null
+export function questionProblem(q) {
+  const L = QUIZ_LIMITS;
+  const options = q.options.map((o) => o.trim());
+  if (!q.text.trim()) return 'write the question.';
+  if (q.text.trim().length > L.TEXT) return `keep it under ${L.TEXT} characters.`;
+  if (options.length < L.MIN_OPTIONS) return `add at least ${L.MIN_OPTIONS} options.`;
+  if (options.some((o) => !o)) return 'fill in every option, or remove the empty ones.';
+  if (options.some((o) => o.length > L.OPTION)) return `keep each option under ${L.OPTION} characters.`;
+  if (new Set(options.map((o) => o.toLowerCase())).size !== options.length) return 'two options are the same.';
+  if (q.explanation.trim().length > L.EXPLANATION) return `keep the explanation under ${L.EXPLANATION} characters.`;
   return null;
 }

@@ -598,3 +598,14 @@ thead tr { background: transparent; color: inherit; }
 .ad-time-chip { background: var(--th-card-2); border-color: var(--th-card-edge); color: var(--th-on-dark-2); }
 .ad-time-chip:hover { background: var(--th-card-2-hover); border-color: var(--th-border-strong); color: var(--th-on-dark); }
 .ad-time-chip.is-active { background: rgba(var(--acc-rgb), 0.14); border-color: rgba(var(--acc-rgb), 0.6); color: var(--acc-soft); }
+
+/* Quiz editor (player app) uses the admin question-screen classes */
+.bd-qv {
+  --ad-ink: var(--th-on-dark);
+  --ad-ink-2: var(--th-on-dark-2);
+  --ad-muted: var(--th-on-dark-muted);
+  --ad-line: var(--th-card-edge);
+  --ad-line-strong: var(--th-border-strong);
+  --ad-card: var(--th-card);
+  --ad-accent-soft: rgba(var(--acc-rgb), 0.18);
+}
