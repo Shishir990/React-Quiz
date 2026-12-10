@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { MathText, QuestionFigure } from '../../components/math';
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
-import { createQuestionApi, updateQuestionApi, deleteQuestionApi, deleteCategoryQuestionsApi, updateCategoryApi } from '../../api/admin';
+import { createQuestionApi, updateQuestionApi, deleteQuestionApi, deleteCategoryQuestionsApi, updateCategoryApi, bulkCreateQuestionsApi } from '../../api/admin';
 import { queryClient, adminKeys, useAdminQuestions, useAdminCategories } from '../../api/queries';
 import { categoryTints } from '../../utils/tints';
 import { OPTION_LETTERS, SECONDS_PER_QUESTION, formatSeconds, quizTimeError } from '../../utils/quiz';
@@ -10,6 +10,9 @@ import QuestionForm from '../../components/admin/QuestionForm';
 import ImportQuestions from '../../components/admin/ImportQuestions';
 import { questionsCSV, downloadFile, csvDate } from '../../utils/csv';
 import '../../styles/Quiz.css';
+
+// Loaded only when opened: it brings the PDF reader (pdf.js) with it
+const PdfImport = lazy(() => import('../../components/admin/PdfImport'));
 import { Icon, ConfirmDialog, EmptyState, ExportButton, Modal } from '../../components/ui';
 
 // One category's questions, laid out like the player's quiz screen:
@@ -36,6 +39,7 @@ export default function CategoryQuestions() {
   // { question } to edit, {} to create, null when closed
   const [editing, setEditing] = useState(() => (params.get('new') ? {} : null));
   const [importing, setImporting] = useState(false);
+  const [pdfImporting, setPdfImporting] = useState(false);
   const [deleting, setDeleting] = useState(null);
   const [deletingAll, setDeletingAll] = useState(false);
   // { question, number } whose explanation is open in a dialog
@@ -53,7 +57,7 @@ export default function CategoryQuestions() {
 
   // ← / → move between questions (not while a dialog is open)
   useEffect(() => {
-    if (paperView || editing || importing || deleting || deletingAll || explaining || timing !== null) return;
+    if (paperView || editing || importing || pdfImporting || deleting || deletingAll || explaining || timing !== null) return;
     const onKey = (e) => {
       if (e.target.closest('input, textarea, select')) return;
       if (e.key === 'ArrowRight') setIndex((i) => Math.min(i + 1, total - 1));
@@ -61,7 +65,7 @@ export default function CategoryQuestions() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [paperView, editing, importing, deleting, deletingAll, explaining, timing, total]);
+  }, [paperView, editing, importing, pdfImporting, deleting, deletingAll, explaining, timing, total]);
 
   const category = categories.find((c) => c._id === categoryId);
   const tint = categoryTints(categories).get(categoryId) || '#ECFDF5';
@@ -164,6 +168,13 @@ export default function CategoryQuestions() {
     }
   };
 
+  // Questions marked out in a PDF all go into this category
+  const savePdfQuestions = async (list) => {
+    const res = await bulkCreateQuestionsApi(list.map((q) => ({ ...q, category: categoryId })));
+    setPdfImporting(false);
+    finishImport(res);
+  };
+
   const finishImport = (res) => {
     setImporting(false);
     if (!Array.isArray(res.questions)) {
@@ -219,6 +230,10 @@ export default function CategoryQuestions() {
             <button className="ad-qv-btn" onClick={() => setImporting(true)} disabled={!category || !questions}>
               <Icon name="box" size={15} /> <span>Import CSV</span>
             </button>
+            <button className="ad-qv-btn" onClick={() => setPdfImporting(true)} disabled={!category}
+              title="Mark out questions and figures in a PDF">
+              <Icon name="file" size={15} /> <span>Import PDF</span>
+            </button>
             <button className="ad-qv-btn is-danger" onClick={() => setDeletingAll(true)} disabled={!category || !total}>
               <Icon name="trash" size={15} /> <span>Delete all</span>
             </button>
@@ -269,6 +284,7 @@ export default function CategoryQuestions() {
                 action={
                   <div className="ad-head-actions">
                     <button className="ad-btn" onClick={() => setImporting(true)}><Icon name="box" size={15} /> Import CSV</button>
+                    <button className="ad-btn" onClick={() => setPdfImporting(true)}><Icon name="file" size={15} /> Import PDF</button>
                     <button className="ad-btn ad-btn-primary" onClick={() => setEditing({})}><Icon name="plus" size={15} /> Add question</button>
                   </div>
                 } />
@@ -420,6 +436,16 @@ export default function CategoryQuestions() {
           onSave={save}
           onClose={closeForm}
         />
+      )}
+
+      {pdfImporting && (
+        <Suspense fallback={null}>
+          <PdfImport
+            title={`Import questions from a PDF into ${category?.name || 'this category'}`}
+            onSave={savePdfQuestions}
+            onClose={() => setPdfImporting(false)}
+          />
+        </Suspense>
       )}
 
       {importing && (

@@ -1,0 +1,203 @@
+/* Import questions from a PDF: the page on the left, the questions on the right.
+   Built from the admin colour variables, so it follows light and dark mode. */
+
+.pi {
+  --pi-sunk: color-mix(in srgb, var(--ad-ink) 6%, var(--ad-card));
+  --pi-text: #2563EB;
+  --pi-figure: #059669;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: var(--ad-card);
+  color: var(--ad-ink);
+}
+
+/* Top bar */
+.pi-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--ad-line);
+}
+.pi-title { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+.pi-title-icon {
+  width: 38px; height: 38px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 10px;
+  background: var(--ad-accent-soft);
+  color: var(--ad-accent);
+}
+.pi-title h2 { margin: 0; font-size: 16px; font-weight: 700; }
+.pi-title p { margin: 2px 0 0; font-size: 12.5px; color: var(--ad-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.pi-tools { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: var(--pi-sunk); }
+.pi-tool {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 32px; padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ad-ink-2);
+  font: inherit; font-size: 13px; font-weight: 600;
+  cursor: pointer;
+}
+.pi-tool:hover { color: var(--ad-ink); }
+.pi-tool.is-active { background: var(--ad-card); border-color: var(--ad-line); color: var(--ad-ink); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
+.pi-tool.is-active:first-child svg { color: var(--pi-text); }
+.pi-tool.is-active:last-child svg { color: var(--pi-figure); }
+.pi-tool kbd {
+  font: inherit; font-size: 11px; font-weight: 600;
+  padding: 0 5px; border-radius: 4px;
+  border: 1px solid var(--ad-line);
+  color: var(--ad-muted);
+}
+
+/* Body */
+.pi-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 440px; }
+
+/* The PDF */
+.pi-pane { overflow: auto; background: var(--pi-sunk); padding: 0 24px 32px; }
+.pi-drop { margin: 32px auto; max-width: 560px; min-height: 260px; }
+.pi-error { color: var(--ad-danger); font-size: 13px; font-weight: 600; }
+.pi-pager {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 0;
+  background: var(--pi-sunk);
+}
+.pi-pageno { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ad-muted); }
+.pi-pageno .ad-input { width: 64px; height: 32px; padding: 0 8px; text-align: center; }
+.pi-other { margin-left: 12px; }
+
+.pi-page { position: relative; margin: 0 auto; background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12), 0 8px 24px rgba(15, 23, 42, 0.08); }
+.pi-canvas { display: block; width: 100%; height: 100%; }
+.pi-overlay { position: absolute; inset: 0; cursor: crosshair; touch-action: none; user-select: none; }
+
+.pi-box {
+  position: absolute;
+  border: 2px dashed var(--pi-text);
+  background: color-mix(in srgb, var(--pi-text) 6%, transparent);
+  border-radius: 4px;
+  pointer-events: none;
+  opacity: 0.55;
+}
+.pi-box.is-figure { border-color: var(--pi-figure); background: color-mix(in srgb, var(--pi-figure) 7%, transparent); }
+.pi-box.is-active { opacity: 1; border-style: solid; }
+.pi-box.is-live { border-style: dashed; }
+.pi-box-tag {
+  position: absolute; left: -2px; top: -22px;
+  padding: 2px 7px;
+  border-radius: 4px 4px 0 0;
+  background: var(--pi-text);
+  color: #fff;
+  font-size: 11px; font-weight: 700; white-space: nowrap;
+}
+.pi-box.is-figure .pi-box-tag { background: var(--pi-figure); }
+
+/* The questions */
+.pi-side { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--ad-line); }
+.pi-list { display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 18px; border-bottom: 1px solid var(--ad-line); max-height: 112px; overflow-y: auto; }
+.pi-chip {
+  position: relative;
+  min-width: 34px; height: 32px; padding: 0 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--ad-line-strong);
+  border-radius: 8px;
+  background: var(--ad-card);
+  color: var(--ad-ink-2);
+  font: inherit; font-size: 13px; font-weight: 600;
+  cursor: pointer;
+}
+.pi-chip::after {
+  content: ''; position: absolute; top: -3px; right: -3px;
+  width: 8px; height: 8px; border-radius: 50%;
+  border: 2px solid var(--ad-card);
+}
+.pi-chip.is-ready::after { background: var(--pi-figure); }
+.pi-chip.is-todo::after { background: #F59E0B; }
+.pi-chip.is-active { border-color: var(--ad-ink); color: var(--ad-ink); box-shadow: 0 0 0 1px var(--ad-ink); }
+.pi-chip.is-add { border-style: dashed; color: var(--ad-muted); }
+.pi-chip.is-add::after { display: none; }
+
+.pi-editor { flex: 1; overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+.pi-editor-head { display: flex; align-items: center; justify-content: space-between; }
+.pi-editor-head h3 { margin: 0; font-size: 15px; font-weight: 700; }
+.pi-remove { height: 30px; padding: 0 10px; font-size: 12.5px; }
+
+.pi-steps { margin: 0; padding: 12px 14px 12px 32px; border-radius: 10px; background: var(--pi-sunk); font-size: 13px; line-height: 1.6; color: var(--ad-ink-2); }
+.pi-hint {
+  display: flex; align-items: center; gap: 8px; margin: 0;
+  padding: 10px 12px; border-radius: 8px;
+  background: color-mix(in srgb, var(--pi-text) 8%, transparent);
+  color: var(--ad-ink-2); font-size: 13px;
+}
+.pi-hint svg { color: var(--pi-text); flex-shrink: 0; }
+.pi-notice { margin: 0; padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, #F59E0B 14%, transparent); color: var(--ad-ink); font-size: 13px; }
+
+.pi-figure { display: flex; flex-direction: column; gap: 8px; }
+.pi-figure img { max-width: 100%; max-height: 220px; align-self: flex-start; border: 1px solid var(--ad-line); border-radius: 8px; background: #fff; }
+.pi-figure-actions { display: flex; gap: 6px; }
+.pi-figure-actions .ad-btn { height: 30px; padding: 0 10px; font-size: 12.5px; }
+.pi-figure-empty {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 10px 12px;
+  border: 1px dashed var(--ad-line-strong);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ad-muted);
+  font: inherit; font-size: 12.5px; text-align: left;
+  cursor: pointer;
+}
+.pi-figure-empty:hover:not(:disabled) { border-color: var(--pi-figure); color: var(--ad-ink-2); }
+.pi-figure-empty:disabled { cursor: default; }
+.pi-figure-empty strong { color: var(--ad-ink-2); }
+
+.pi-letter { width: 16px; font-size: 12px; font-weight: 700; color: var(--ad-muted); text-align: center; flex-shrink: 0; }
+.pi-editor .ad-option .math-field { flex: 1; min-width: 0; }
+
+.pi-preview { padding: 10px 12px; border: 1px solid var(--ad-line); border-radius: 8px; }
+.pi-preview span { font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ad-muted); }
+.pi-preview p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; }
+
+.pi-foot { padding: 12px 18px 16px; border-top: 1px solid var(--ad-line); display: flex; flex-direction: column; gap: 10px; }
+.pi-count { margin: 0; font-size: 13px; color: var(--ad-muted); }
+.pi-count strong { color: var(--ad-ink); }
+.pi-todo { color: #B45309; }
+.pi-foot-btns { display: flex; gap: 8px; }
+.pi-foot-btns .ad-btn-primary { flex: 1; justify-content: center; }
+
+@media (max-width: 900px) {
+  .pi-body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .pi-side { border-left: none; border-top: 1px solid var(--ad-line); }
+  .pi-tool kbd, .pi-title p { display: none; }
+  .pi-head { padding: 10px 12px; gap: 10px; }
+  .pi-pane { padding: 0 12px 20px; }
+}
+
+/* Automatic detection */
+.pi-detect { margin-left: 12px; height: 34px; }
+.pi-other { margin-left: 4px; }
+.pi-summary {
+  display: flex; align-items: flex-start; gap: 8px; margin: 0;
+  padding: 10px 12px; border-radius: 8px;
+  background: color-mix(in srgb, var(--pi-figure) 10%, transparent);
+  color: var(--ad-ink); font-size: 13px; line-height: 1.45;
+}
+.pi-summary svg { color: var(--pi-figure); flex-shrink: 0; margin-top: 1px; }
+/* Question tags sit at the right end, so they don't cover the start of the line above */
+.pi-box.is-text .pi-box-tag { left: auto; right: -2px; }
+
+/* Detection progress and results, above the editor so they're always in view */
+.pi-status { padding: 12px 18px 0; display: flex; flex-direction: column; gap: 8px; }
+.pi-spinner {
+  width: 14px; height: 14px; flex-shrink: 0;
+  border: 2px solid color-mix(in srgb, var(--pi-text) 25%, transparent);
+  border-top-color: var(--pi-text);
+  border-radius: 50%;
+  animation: pi-spin 0.8s linear infinite;
+}
+@keyframes pi-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .pi-spinner { animation: none; } }
