@@ -203,15 +203,7 @@
 .bd-qd { display: flex; flex-direction: column; gap: 14px; }
 .bd-qd .bd-options { margin: 0; }
 .bd-qv .ad-modal-head h2 { color: var(--ad-ink); }
-/* Light mode: the player app's own background, not the admin console's blue */
-[data-theme='light'] .qz-page.ad-qv.bd-qv {
-  background:
-    radial-gradient(1100px 650px at 0% 0%, rgba(var(--acc-rgb, 16, 185, 129), 0.08), transparent 60%),
-    radial-gradient(900px 600px at 100% 10%, rgba(56, 189, 248, 0.07), transparent 60%),
-    linear-gradient(135deg, #F8FDFB 0%, #F9FBFE 50%, #FAF9FF 100%);
-  background-attachment: fixed;
-}
-[data-theme='light'] .bd-qv.ad-qv .qz-header { background: rgba(255, 255, 255, 0.85); border-bottom-color: #E2E8F0; }
+/* Light mode: the player app's green progress track, not the admin console's blue */
 [data-theme='light'] .bd-qv.ad-qv .qz-progress { background: #E2E8F0; }
 /* Admin.css sizes .ad-qv to its console's content area; here it's the whole window */
 .qz-page.ad-qv.bd-qv { min-height: 100vh; }

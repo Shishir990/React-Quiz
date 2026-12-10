@@ -395,23 +395,9 @@
   .qz-header { padding-left: 16px; padding-right: 16px; }
 }
 
-/* ── Same light gradient as the rest of the app ── */
-.qz-page {
-  background:
-    radial-gradient(1100px 650px at 0% 0%, rgba(var(--acc-rgb, 16, 185, 129), 0.08), transparent 60%),
-    radial-gradient(900px 600px at 100% 10%, rgba(56, 189, 248, 0.07), transparent 60%),
-    radial-gradient(1000px 700px at 85% 100%, rgba(99, 102, 241, 0.06), transparent 60%),
-    radial-gradient(800px 600px at 10% 100%, rgba(20, 184, 166, 0.05), transparent 60%),
-    linear-gradient(135deg, #F8FDFB 0%, #F9FBFE 50%, #FAF9FF 100%);
-  background-attachment: fixed;
-}
-.qz-header {
-  background:
-    radial-gradient(320px 120px at 0% 0%, rgba(var(--acc-rgb, 16, 185, 129), 0.09), transparent 70%),
-    radial-gradient(360px 120px at 55% 100%, rgba(56, 189, 248, 0.06), transparent 70%),
-    radial-gradient(320px 120px at 100% 0%, rgba(99, 102, 241, 0.07), transparent 70%),
-    linear-gradient(90deg, #F9FEFC 0%, #FAFCFE 50%, #FAFAFF 100%);
-}
+/* ── Light mode: a plain page and a plain top bar (the dark theme draws its own) ── */
+.qz-page { background: #F1F5F9; }
+.qz-header { background: #FFFFFF; border-bottom-color: #E2E8F0; }
 
 /* ══ Exam layout: question in the middle, palette bottom-right, player top-right ══ */
 

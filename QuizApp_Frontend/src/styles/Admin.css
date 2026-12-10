@@ -1,6 +1,6 @@
 
 /* ════ Admin console ════
-   Its own look: light blue gradient navbar (no sidebar), airy canvas, blue accent, dense tables. */
+   Its own look: a top navbar (no sidebar), flat canvas, dense tables. */
 
 .ad-wrapper {
   --ad-accent: var(--acc, #2563EB);
@@ -23,8 +23,7 @@
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background:
-    linear-gradient(180deg, #DBEAFE 0%, #EEF5FF 35%, #FFFFFF 100%);
+  background: #F1F5F9;
   color: var(--ad-ink);
   font-family: var(--font-sans);
   font-size: 14px;
@@ -43,9 +42,8 @@
 .ad-navbar {
   flex-shrink: 0;
   position: relative; z-index: 20;
-  background: linear-gradient(90deg, #DBEAFE 0%, #F0F7FF 50%, #FFFFFF 100%);
-  border-bottom: 1px solid #DBEAFE;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  background: #FFFFFF;
+  border-bottom: 1px solid #E2E8F0;
 }
 .ad-navbar-inner {
   display: flex; align-items: center; gap: 24px;
@@ -88,9 +86,9 @@
   transition: background 0.15s, color 0.15s, box-shadow 0.15s;
 }
 .ad-nav-item svg { color: #64748B; }
-.ad-nav-item:hover { background: rgba(255, 255, 255, 0.7); color: #0F172A; }
-.ad-nav-item.active { background: #FFFFFF; color: var(--acc, #2563EB); font-weight: 600; box-shadow: 0 0 0 1px #BFDBFE, 0 1px 2px rgba(var(--acc-rgb, 37, 99, 235), 0.12); }
-.ad-nav-item.active svg { color: var(--acc, #2563EB); }
+.ad-nav-item:hover { background: #F1F5F9; color: #0F172A; }
+.ad-nav-item.active { background: #F1F5F9; color: #0F172A; font-weight: 600; box-shadow: none; }
+.ad-nav-item.active svg { color: #0F172A; }
 
 .ad-navbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 .ad-btn.ad-btn-glass {
@@ -521,18 +519,15 @@ select.ad-input { cursor: pointer; }
   display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px;
   padding: 14px 16px;
   margin-bottom: 14px;
-  border: 1px solid rgba(191, 219, 254, 0.9);
+  border: 1px solid #E2E8F0;
   border-radius: 18px;
-  background: linear-gradient(135deg, rgba(239, 246, 255, 0.75) 0%, rgba(255, 255, 255, 0.45) 100%);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 20px -14px rgba(var(--acc-rgb, 37, 99, 235), 0.35);
+  background: #FFFFFF;
 }
-.ad-filterbar .ad-search { flex: 1 1 320px; height: 38px; border-color: #DBEAFE; border-radius: 12px; }
-.ad-filterbar .ad-input-sm { border-color: #DBEAFE; border-radius: 10px; }
+.ad-filterbar .ad-search { flex: 1 1 320px; height: 38px; border-color: #E2E8F0; border-radius: 12px; }
+.ad-filterbar .ad-input-sm { border-color: #E2E8F0; border-radius: 10px; }
 .ad-filterbar .ad-search:hover, .ad-filterbar .ad-input-sm:hover { border-color: var(--acc-soft, #93C5FD); }
 .ad-labeled-select { display: flex; flex-direction: column; gap: 2px; min-width: 150px; }
-.ad-labeled-select > span { padding-left: 2px; color: #3B5B8C; font-size: 11px; font-weight: 600; }
+.ad-labeled-select > span { padding-left: 2px; color: #64748B; font-size: 11px; font-weight: 600; }
 .ad-labeled-select .ad-input-sm { width: 100%; min-height: 34px; }
 .ad-filterbar-cta { margin-left: auto; min-height: 38px; border-radius: 12px; box-shadow: 0 6px 14px -8px rgba(var(--acc-rgb, 37, 99, 235), 0.7); }
 
@@ -785,7 +780,7 @@ select.ad-input { cursor: pointer; }
 .ad-qv { min-height: 100%; }
 .ad-qv :focus-visible { outline-color: var(--qz-brand); }
 
-/* Admin theme: blue accent, Inter and the console's gradient instead of the player's green.
+/* Admin theme: blue accent and Inter instead of the player's green.
    Green is kept only for the correct answer, where it means "correct". */
 .qz-page.ad-qv {
   --qz-brand: var(--ad-accent);
@@ -796,15 +791,11 @@ select.ad-input { cursor: pointer; }
   --qz-line: var(--ad-line);
   --qz-edge: var(--ad-line);
   font-family: var(--font-sans);
-  background: linear-gradient(180deg, #DBEAFE 0%, #EEF5FF 35%, #FFFFFF 100%);
-  background-attachment: fixed;
+  background: #F1F5F9;
 }
-.ad-qv .qz-header {
-  background: linear-gradient(90deg, #DBEAFE 0%, #F0F7FF 50%, #FFFFFF 100%);
-  border-bottom-color: #DBEAFE;
-}
+.ad-qv .qz-header { background: #FFFFFF; border-bottom-color: #E2E8F0; }
 .ad-qv .qz-brand-icon { border-color: var(--ad-line); }
-.ad-qv .qz-progress { background: #DBEAFE; }
+.ad-qv .qz-progress { background: #E2E8F0; }
 .ad-qv .qz-progress-bar { background: var(--ad-accent); }
 .ad-qv .qz-palette { border-color: var(--ad-line); }
 .ad-qv .qz-palette-submit:hover:not(:disabled) { background: var(--ad-accent-soft); }
