@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Icon, Modal } from '../ui';
+import { Modal } from '../ui';
+import { QuizTimeField } from './QuizTimeField';
+import { quizTimeError } from '../../utils/quiz';
 
 const ICON_SUGGESTIONS = ['🧠', '🔬', '🌍', '📜', '⚽', '🎬', '🎵', '💻', '🧮', '📚', '🎨', '🍔', '🚀', '🐾', '💡', '🏛️'];
 
-export function CategoryForm({ initial, isEdit, onSave, onClose }) {
+export function CategoryForm({ initial, isEdit, questionCount = 0, onSave, onClose }) {
   const [form, setForm] = useState(initial);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -13,10 +15,15 @@ export function CategoryForm({ initial, isEdit, onSave, onClose }) {
   const submit = async (e) => {
     e?.preventDefault();
     if (!form.name.trim()) return setError('Give the category a name.');
+    const timeError = quizTimeError(form.secondsPerQuestion);
+    if (timeError) return setError(timeError);
     setError('');
     setBusy(true);
     try {
-      await onSave({ name: form.name.trim(), icon: form.icon.trim(), description: form.description.trim() });
+      await onSave({
+        name: form.name.trim(), icon: form.icon.trim(), description: form.description.trim(),
+        secondsPerQuestion: form.secondsPerQuestion,
+      });
     } catch (err) {
       setError(err.message);
       setBusy(false);
@@ -65,6 +72,12 @@ export function CategoryForm({ initial, isEdit, onSave, onClose }) {
             </button>
           ))}
         </div>
+
+        <QuizTimeField
+          value={form.secondsPerQuestion}
+          onChange={(secondsPerQuestion) => setForm((f) => ({ ...f, secondsPerQuestion }))}
+          questionCount={questionCount}
+        />
 
         <label className="ad-field">
           <span>Description <small>Optional</small></span>

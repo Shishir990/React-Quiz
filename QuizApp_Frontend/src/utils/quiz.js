@@ -1,15 +1,32 @@
 // Quiz rules and helpers shared by the quiz screens, the quiz list and the context
 
-// Each question adds this much to the quiz timer (the server uses the same value)
+// Default time per question; each category can set its own (category.secondsPerQuestion)
 export const SECONDS_PER_QUESTION = 10;
+export const MIN_SECONDS_PER_QUESTION = 5;
+export const MAX_SECONDS_PER_QUESTION = 3600;
 
 // Letters shown next to answer options
 export const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 // "~3 min" for a quiz with this many questions
-export function estimateTime(questionCount) {
-  const mins = Math.max(1, Math.round((questionCount * SECONDS_PER_QUESTION) / 60));
+export function estimateTime(questionCount, secondsPerQuestion = SECONDS_PER_QUESTION) {
+  const mins = Math.max(1, Math.round((questionCount * secondsPerQuestion) / 60));
   return `~${mins} min`;
+}
+
+// The message to show if this time per question can't be saved, else ''
+export function quizTimeError(seconds) {
+  if (seconds < MIN_SECONDS_PER_QUESTION) return `Allow at least ${MIN_SECONDS_PER_QUESTION} seconds per question.`;
+  if (seconds > MAX_SECONDS_PER_QUESTION) return 'Keep it to 60 minutes per question or less.';
+  return '';
+}
+
+// 200 -> "3m 20s", 3600 -> "1h", 45 -> "45s"
+export function formatSeconds(total) {
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return [h && `${h}h`, m && `${m}m`, s && `${s}s`].filter(Boolean).join(' ') || '0s';
 }
 
 // "easy" / "medium" / "hard" when one level clearly dominates a category, else "mixed"

@@ -1,15 +1,16 @@
 import { useState, useEffect } from 'react';
 import { MathText, QuestionFigure } from '../../components/math';
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
-import { createQuestionApi, updateQuestionApi, deleteQuestionApi } from '../../api/admin';
+import { createQuestionApi, updateQuestionApi, deleteQuestionApi, deleteCategoryQuestionsApi, updateCategoryApi } from '../../api/admin';
 import { queryClient, adminKeys, useAdminQuestions, useAdminCategories } from '../../api/queries';
 import { categoryTints } from '../../utils/tints';
-import { OPTION_LETTERS } from '../../utils/quiz';
+import { OPTION_LETTERS, SECONDS_PER_QUESTION, formatSeconds, quizTimeError } from '../../utils/quiz';
+import { QuizTimeField } from '../../components/admin/QuizTimeField';
 import QuestionForm from '../../components/admin/QuestionForm';
 import ImportQuestions from '../../components/admin/ImportQuestions';
 import { questionsCSV, downloadFile, csvDate } from '../../utils/csv';
 import '../../styles/Quiz.css';
-import { Icon, ConfirmDialog, EmptyState, ExportButton } from '../../components/ui';
+import { Icon, ConfirmDialog, EmptyState, ExportButton, Modal } from '../../components/ui';
 
 // One category's questions, laid out like the player's quiz screen:
 // one question at a time with a numbered palette, or the whole paper at once
@@ -36,6 +37,13 @@ export default function CategoryQuestions() {
   const [editing, setEditing] = useState(() => (params.get('new') ? {} : null));
   const [importing, setImporting] = useState(false);
   const [deleting, setDeleting] = useState(null);
+  const [deletingAll, setDeletingAll] = useState(false);
+  // { question, number } whose explanation is open in a dialog
+  const [explaining, setExplaining] = useState(null);
+  // Seconds per question being edited in the "Set time" dialog, or null when it's closed
+  const [timing, setTiming] = useState(null);
+  const [timeError, setTimeError] = useState('');
+  const [timeBusy, setTimeBusy] = useState(false);
   const [deleteBusy, setDeleteBusy] = useState(false);
 
   const all = questions || [];
@@ -45,7 +53,7 @@ export default function CategoryQuestions() {
 
   // ← / → move between questions (not while a dialog is open)
   useEffect(() => {
-    if (paperView || editing || importing || deleting) return;
+    if (paperView || editing || importing || deleting || deletingAll || explaining || timing !== null) return;
     const onKey = (e) => {
       if (e.target.closest('input, textarea, select')) return;
       if (e.key === 'ArrowRight') setIndex((i) => Math.min(i + 1, total - 1));
@@ -53,7 +61,7 @@ export default function CategoryQuestions() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [paperView, editing, importing, deleting, total]);
+  }, [paperView, editing, importing, deleting, deletingAll, explaining, timing, total]);
 
   const category = categories.find((c) => c._id === categoryId);
   const tint = categoryTints(categories).get(categoryId) || '#ECFDF5';
@@ -114,6 +122,48 @@ export default function CategoryQuestions() {
     }
   };
 
+  const confirmDeleteAll = async () => {
+    setDeleteBusy(true);
+    try {
+      const res = await deleteCategoryQuestionsApi(categoryId);
+      updateQuestions(() => []);
+      // Question counts on the category cards and the overview are now out of date
+      queryClient.invalidateQueries({ queryKey: adminKeys.categories });
+      queryClient.invalidateQueries({ queryKey: adminKeys.stats });
+      queryClient.invalidateQueries({ queryKey: adminKeys.questions() });
+      toast(`${res.deleted ?? total} ${res.deleted === 1 ? 'question' : 'questions'} deleted`);
+      setDeletingAll(false);
+      setIndex(0);
+      setPaperView(false);
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      setDeleteBusy(false);
+    }
+  };
+
+  const saveTime = async () => {
+    const problem = quizTimeError(timing);
+    if (problem) return setTimeError(problem);
+    setTimeBusy(true);
+    setTimeError('');
+    try {
+      // The edit endpoint takes the whole category, so send the other fields unchanged
+      await updateCategoryApi(categoryId, {
+        name: category.name, icon: category.icon || '', description: category.description || '',
+        secondsPerQuestion: timing,
+      });
+      queryClient.setQueryData(adminKeys.categories, (list) =>
+        list?.map((c) => (c._id === categoryId ? { ...c, secondsPerQuestion: timing } : c)));
+      toast(`Time set to ${formatSeconds(timing)} per question`);
+      setTiming(null);
+    } catch (err) {
+      setTimeError(err.message);
+    } finally {
+      setTimeBusy(false);
+    }
+  };
+
   const finishImport = (res) => {
     setImporting(false);
     if (!Array.isArray(res.questions)) {
@@ -145,7 +195,8 @@ export default function CategoryQuestions() {
   }
 
   const progress = total ? Math.round(((current + 1) / total) * 100) : 0;
-  const timeLimit = `${Math.floor((total * 10) / 60)}m ${(total * 10) % 60}s`;
+  const secondsPerQuestion = category?.secondsPerQuestion || SECONDS_PER_QUESTION;
+  const timeLimit = formatSeconds(total * secondsPerQuestion);
 
   return (
     <div className="qz-page ad-qv">
@@ -155,14 +206,21 @@ export default function CategoryQuestions() {
             <div className="qz-brand-icon" style={{ background: tint }} aria-hidden="true">{category?.icon || '📁'}</div>
             <div>
               <p className="qz-brand-name">{category?.name || 'Loading…'}</p>
-              <p className="qz-brand-sub">Quizora Admin · {total} {total === 1 ? 'question' : 'questions'} · {timeLimit} time limit</p>
+              <p className="qz-brand-sub">Quizora Admin · {total} {total === 1 ? 'question' : 'questions'} · {timeLimit} time limit ({formatSeconds(secondsPerQuestion)} per question)</p>
             </div>
           </div>
 
           <div className="qz-header-actions">
+            <button className="ad-qv-btn" onClick={() => { setTiming(secondsPerQuestion); setTimeError(''); }} disabled={!category}
+              title="Set the quiz time">
+              <Icon name="clock" size={15} /> <span>Set time</span>
+            </button>
             <ExportButton className="ad-qv-btn" count={questions ? total : 0} onExport={exportQuestions} />
             <button className="ad-qv-btn" onClick={() => setImporting(true)} disabled={!category || !questions}>
               <Icon name="box" size={15} /> <span>Import CSV</span>
+            </button>
+            <button className="ad-qv-btn is-danger" onClick={() => setDeletingAll(true)} disabled={!category || !total}>
+              <Icon name="trash" size={15} /> <span>Delete all</span>
             </button>
             <button className="ad-qv-btn is-primary" onClick={() => setEditing({})} disabled={!category}>
               <Icon name="plus" size={15} /> <span>Add question</span>
@@ -243,15 +301,6 @@ export default function CategoryQuestions() {
                   })}
                 </div>
 
-                {showAnswers && (
-                  question.explanation ? (
-                    <p className="ad-qv-explain"><strong>Explanation:</strong> <MathText text={question.explanation} /></p>
-                  ) : (
-                    <p >
-
-                    </p>
-                  )
-                )}
               </section>
 
               <div className="qz-footer">
@@ -259,6 +308,11 @@ export default function CategoryQuestions() {
                   <Icon name="back" size={16} /> Previous
                 </button>
                 <div className="ad-qv-footer-actions">
+                  {question.explanation && (
+                    <button className="ad-qv-tool" onClick={() => setExplaining({ question, number: current + 1 })} aria-label="Show explanation" title="Show explanation">
+                      <Icon name="help" size={15} /> <span>Explanation</span>
+                    </button>
+                  )}
                   <button className="ad-qv-tool" onClick={() => setEditing({ question })} aria-label="Edit question" title="Edit question">
                     <Icon name="edit" size={15} /> <span>Edit</span>
                   </button>
@@ -286,9 +340,19 @@ export default function CategoryQuestions() {
                 <li key={item._id} id={`paper-q-${i}`} className={`ad-paper-q ${i === current ? 'is-current' : ''}`}>
                   <div className="ad-paper-q-head">
                     <p className="ad-paper-q-text"><span className="ad-paper-q-num">{i + 1}.</span> <MathText text={item.text} /></p>
-                    <button className="ad-icon-btn ad-paper-edit" onClick={() => setEditing({ question: item })} aria-label={`Edit question ${i + 1}`} title="Edit">
-                      <Icon name="edit" size={14} />
-                    </button>
+                    <div className="ad-paper-tools">
+                      {item.explanation && (
+                        <button className="ad-qv-tool ad-paper-tool" onClick={() => setExplaining({ question: item, number: i + 1 })} aria-label={`Explanation for question ${i + 1}`} title="Explanation">
+                          <Icon name="help" size={14} /> <span>Explanation</span>
+                        </button>
+                      )}
+                      <button className="ad-qv-tool ad-paper-tool" onClick={() => setEditing({ question: item })} aria-label={`Edit question ${i + 1}`} title="Edit">
+                        <Icon name="edit" size={14} /> <span>Edit</span>
+                      </button>
+                      <button className="ad-qv-tool ad-paper-tool is-danger" onClick={() => setDeleting(item)} aria-label={`Delete question ${i + 1}`} title="Delete">
+                        <Icon name="trash" size={14} /> <span>Delete</span>
+                      </button>
+                    </div>
                   </div>
                   <QuestionFigure id={item.image} className="is-small" />
                   <ul className="ad-paper-options">
@@ -303,9 +367,6 @@ export default function CategoryQuestions() {
                       );
                     })}
                   </ul>
-                  {showAnswers && item.explanation && (
-                    <p className="ad-paper-explain"><strong>Explanation:</strong> <MathText text={item.explanation} /></p>
-                  )}
                 </li>
               ))}
             </ol>
@@ -378,6 +439,63 @@ export default function CategoryQuestions() {
           busy={deleteBusy}
           onConfirm={confirmDelete}
           onCancel={() => setDeleting(null)}
+        />
+      )}
+
+      {explaining && (
+        <Modal
+          title={`Explanation · Question ${explaining.number}`}
+          wide
+          onClose={() => setExplaining(null)}
+          footer={
+            <>
+              <button className="ad-btn" onClick={() => { setEditing({ question: explaining.question }); setExplaining(null); }}>
+                <Icon name="edit" size={14} /> Edit
+              </button>
+              <button className="ad-btn ad-btn-primary" onClick={() => setExplaining(null)}>Close</button>
+            </>
+          }
+        >
+          <div className="ad-explain-dialog">
+            <p className="ad-explain-q"><MathText text={explaining.question.text} /></p>
+            <p className="ad-explain-answer">
+              <Icon name="check" size={15} /> <span className="ad-explain-label">Correct answer:</span> <MathText text={explaining.question.correctAnswer} />
+            </p>
+            <div className="ad-explain-body"><MathText text={explaining.question.explanation} /></div>
+          </div>
+        </Modal>
+      )}
+
+      {timing !== null && (
+        <Modal
+          title="Quiz time"
+          onClose={() => setTiming(null)}
+          busy={timeBusy}
+          footer={
+            <>
+              <button className="ad-btn" onClick={() => setTiming(null)} disabled={timeBusy}>Cancel</button>
+              <button className="ad-btn ad-btn-primary" onClick={saveTime} disabled={timeBusy}>
+                {timeBusy ? 'Saving…' : 'Save time'}
+              </button>
+            </>
+          }
+        >
+          <div className="ad-form">
+            {timeError && <div className="ad-alert">{timeError}</div>}
+            <QuizTimeField value={timing} onChange={setTiming} questionCount={total} />
+            <p className="ad-muted ad-time-foot">Applies to quizzes started from now on. Quizzes already in progress keep their time.</p>
+          </div>
+        </Modal>
+      )}
+
+      {deletingAll && (
+        <ConfirmDialog
+          title={`Delete all ${total} questions?`}
+          message={`Every question in ${category?.name || 'this category'} will be removed. This can't be undone, so export a CSV first if you may want them back. Past results keep their scores.`}
+          confirmLabel="Delete all"
+          busy={deleteBusy}
+          onConfirm={confirmDeleteAll}
+          onCancel={() => setDeletingAll(false)}
         />
       )}
     </div>

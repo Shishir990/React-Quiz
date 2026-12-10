@@ -6,6 +6,7 @@ import { shortTimeAgo } from '../../utils/format';
 import { Icon, ConfirmDialog, EmptyState, ExportButton } from '../../components/ui';
 import { exportCSV } from '../../utils/csv';
 import { CategoryForm } from '../../components/admin/CategoryForm';
+import { SECONDS_PER_QUESTION } from '../../utils/quiz';
 import { CardMenu } from '../../components/admin/CardMenu';
 import '../../styles/QuestionBank.css';
 
@@ -128,6 +129,7 @@ export default function Categories() {
     { header: 'Easy', value: (c) => c.difficulty?.easy || 0 },
     { header: 'Medium', value: (c) => c.difficulty?.medium || 0 },
     { header: 'Hard', value: (c) => c.difficulty?.hard || 0 },
+    { header: 'Seconds per question', value: (c) => c.secondsPerQuestion || SECONDS_PER_QUESTION },
     { header: 'Last change', value: (c) => (c.lastActivity ? new Date(c.lastActivity) : '') },
     { header: 'Created', value: (c) => (c.createdAt ? new Date(c.createdAt) : '') },
   ], shown);
@@ -223,9 +225,13 @@ export default function Categories() {
       {editing && (
         <CategoryForm
           initial={editing.category
-            ? { name: editing.category.name, icon: editing.category.icon || '', description: editing.category.description || '' }
-            : { name: '', icon: '', description: '' }}
+            ? {
+              name: editing.category.name, icon: editing.category.icon || '', description: editing.category.description || '',
+              secondsPerQuestion: editing.category.secondsPerQuestion || SECONDS_PER_QUESTION,
+            }
+            : { name: '', icon: '', description: '', secondsPerQuestion: SECONDS_PER_QUESTION }}
           isEdit={!!editing.category}
+          questionCount={editing.category?.questionCount || 0}
           onSave={save}
           onClose={closeForm}
         />

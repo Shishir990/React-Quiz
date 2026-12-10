@@ -806,6 +806,8 @@ paths:
                 properties:
                   attemptId: { type: string, description: Identifies this attempt. Send it with saves and the submit. }
                   count: { type: integer, example: 15 }
+                  secondsPerQuestion: { type: integer, example: 10, description: The category's time per question }
+                  totalTime: { type: integer, example: 150, description: Seconds for the whole attempt (count × secondsPerQuestion) }
                   questions:
                     type: array
                     items: { $ref: '#/components/schemas/PlayQuestion' }
@@ -1426,6 +1428,33 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Question' }
         '400': { $ref: '#/components/responses/InvalidQuestion' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500': { $ref: '#/components/responses/ServerError' }
+    delete:
+      tags: [Questions (admin)]
+      summary: Delete every question in one category (admin only)
+      description: The category is required, so this never empties the whole question bank.
+      parameters:
+        - name: category
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message: { type: string }
+                  deleted: { type: integer, description: How many questions were removed }
+        '400':
+          description: Missing or invalid category id
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '500': { $ref: '#/components/responses/ServerError' }
@@ -2289,6 +2318,12 @@ components:
         name: { type: string, maxLength: 60, example: Geography }
         description: { type: string, example: Capitals, rivers and landmarks }
         icon: { type: string, example: 🌍 }
+        secondsPerQuestion:
+          type: integer
+          minimum: 5
+          maximum: 3600
+          default: 10
+          description: Quiz time allowed per question. Left out on an edit, the current value is kept.
     Category:
       allOf:
         - $ref: '#/components/schemas/CategoryInput'

@@ -55,7 +55,7 @@
 
 .qz-timer {
   display: flex; align-items: center; gap: 6px;
-  height: 40px;
+  height: 36px;
   padding: 0 14px;
   border-radius: 12px;
   border: 1px solid var(--qz-edge);
@@ -75,7 +75,7 @@
 }
 
 .qz-close {
-  width: 40px; height: 40px;
+  width: 36px; height: 36px;
   display: flex; align-items: center; justify-content: center;
   border: 1px solid var(--qz-line);
   border-radius: 12px;
@@ -126,7 +126,7 @@
   margin-bottom: 6px;
 }
 .qz-page .qz-question-text {
-  font-size: 22px; font-weight: 700; line-height: 1.35; letter-spacing: -0.01em;
+  font-size: 18px; font-weight: 700; line-height: 1.4; letter-spacing: -0.01em;
   color: var(--qz-ink);
 }
 .qz-hint { margin: 8px 0 20px; font-size: 13px; color: var(--qz-muted); }
@@ -140,14 +140,6 @@
   border-radius: 16px;
   background: var(--th-card, #fff);
   overflow: hidden;
-}
-/* Accent strip down the left edge */
-.qz-question-box::before {
-  content: '';
-  position: absolute; left: 0; top: 0; bottom: 0;
-  width: 3px;
-  background: var(--acc, var(--qz-brand));
-  box-shadow: 0 0 12px rgba(var(--acc-rgb, 5, 150, 105), 0.7);
 }
 .qz-question-box .qz-eyebrow { color: var(--acc, var(--qz-brand)); }
 .qz-question-box .qz-hint { margin-bottom: 0; }
@@ -165,8 +157,8 @@
   align-items: center;
   gap: 14px;
   width: 100%;
-  min-height: 56px;
-  padding: 10px 14px;
+  min-height: 46px;
+  padding: 7px 14px;
   border-radius: 12px;
   border: 1px solid var(--qz-edge);
   background: #fff;
@@ -192,7 +184,7 @@
 .qz-option:disabled:not(.is-selected) { opacity: 0.6; }
 
 .qz-option-letter {
-  width: 30px; height: 30px; flex-shrink: 0;
+  width: 26px; height: 26px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
   border-radius: 8px;
   background: #F1F5F9;
@@ -224,7 +216,7 @@
 
 .qz-next {
   display: inline-flex; align-items: center; gap: 8px;
-  height: 44px;
+  height: 38px;
   padding: 0 20px;
   border: none;
   border-radius: 12px;
@@ -242,11 +234,11 @@
 @media (max-width: 560px) {
   .qz-header { padding: 12px 16px 10px; }
   .qz-brand-icon { width: 36px; height: 36px; font-size: 18px; }
-  .qz-timer, .qz-close { height: 36px; }
-  .qz-close { width: 36px; }
+  .qz-timer, .qz-close { height: 32px; }
+  .qz-close { width: 32px; }
   .qz-body { padding: 24px 16px 32px; }
-  .qz-page .qz-question-text { font-size: 19px; }
-  .qz-option { min-height: 52px; font-size: 14px; }
+  .qz-page .qz-question-text { font-size: 16px; }
+  .qz-option { min-height: 44px; font-size: 14px; }
   .qz-footer { flex-direction: column-reverse; align-items: stretch; text-align: center; }
   .qz-next { justify-content: center; }
 }
@@ -272,7 +264,7 @@
 .qz-footer { justify-content: space-between; }
 .qz-prev {
   display: inline-flex; align-items: center; gap: 8px;
-  height: 44px;
+  height: 38px;
   padding: 0 16px;
   border: 1px solid var(--qz-edge);
   border-radius: 12px;
@@ -312,8 +304,7 @@
   padding: 2px;
 }
 .qz-palette-btn {
-  aspect-ratio: 1;
-  min-height: 36px;
+  height: 36px;
   border-radius: 10px;
   border: 1px solid var(--qz-edge);
   background: #fff;
@@ -354,7 +345,7 @@
 
 .qz-palette-submit {
   width: 100%;
-  height: 42px;
+  height: 38px;
   border: 1px solid var(--qz-brand);
   border-radius: 12px;
   background: #fff;
@@ -427,7 +418,7 @@
 /* Player name in the top bar */
 .qz-player {
   display: inline-flex; align-items: center; gap: 8px;
-  height: 40px; max-width: 220px;
+  height: 36px; max-width: 220px;
   padding: 0 14px;
   border-radius: 12px;
   border: 1px solid var(--th-card-edge, var(--qz-edge));

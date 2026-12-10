@@ -532,3 +532,69 @@ thead tr { background: transparent; color: inherit; }
 }
 .pg-select option { background: var(--th-card); color: var(--th-on-dark); }
 .ad-qv .qz-progress { background: var(--th-edge); }
+
+/* ── Dialogs: import questions, category form ── */
+.ad-modal-backdrop { background: rgba(0, 0, 0, 0.7); }
+.ad-modal-foot { background: var(--th-card); border-color: var(--th-card-edge); }
+.ad-import-step { background: var(--th-card-2); border-color: var(--th-card-edge); }
+.ad-drop { background: var(--th-card-sunk); border-color: var(--th-border-strong); }
+.ad-drop:hover, .ad-drop.is-dragging { background: rgba(var(--acc-rgb), 0.08); border-color: var(--acc); }
+.ad-drop-icon { box-shadow: none; }
+.ad-import-num { color: var(--acc-ink); }
+.ad-import-table { border-color: var(--th-card-edge); }
+.ad-import-table tr.is-error td { background: rgba(239, 68, 68, 0.08); }
+.ad-import-table tr.is-duplicate td { background: rgba(245, 158, 11, 0.08); }
+.ad-import-status.is-ready { color: var(--acc-soft); }
+.ad-import-status.is-error, .ad-import-err { color: #FCA5A5; }
+.ad-import-status.is-duplicate, .ad-import-dup { color: #FCD34D; }
+.ad-tab-count { background: var(--th-card-2); color: var(--th-on-dark-2); }
+.ad-icon-pick:hover { background: var(--th-card-2-hover); border-color: var(--th-border-strong); }
+.ad-icon-pick.is-active { background: rgba(var(--acc-rgb), 0.18); border-color: var(--acc); }
+.ad-option .ad-input:focus { background: var(--th-card-2); }
+.ad-alert { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.3); color: #FCA5A5; }
+
+/* ── Admin question view: options, explanations and the full paper ── */
+.ad-qv .qz-option:hover { background: var(--th-card); border-color: var(--th-card-edge); }
+.ad-qv .qz-option.is-selected,
+.ad-qv .qz-option.is-selected:hover { background: rgba(var(--acc-rgb), 0.1); border-color: rgba(var(--acc-rgb), 0.55); }
+.ad-qv-explain,
+.ad-paper-explain { background: var(--th-card-2); border-left-color: var(--acc); color: var(--th-on-dark-2); }
+.ad-qv-explain strong,
+.ad-paper-explain strong { color: var(--th-on-dark); }
+.ad-qv-explain.is-missing { background: rgba(245, 158, 11, 0.1); border-left-color: #F59E0B; color: #FCD34D; }
+.ad-paper-q { border-color: var(--th-card-edge); }
+.ad-paper-q-text { color: var(--th-on-dark); }
+.ad-paper-options li { border-color: var(--th-card-edge); background: var(--th-card-2); color: var(--th-on-dark-2); }
+.ad-paper-letter { background: var(--th-card-hover); color: var(--th-on-dark-muted); }
+.ad-paper-options li.is-correct { background: rgba(var(--acc-rgb), 0.1); border-color: rgba(var(--acc-rgb), 0.55); color: var(--th-on-dark); }
+.ad-paper-options li.is-correct .ad-paper-letter { background: var(--acc); color: var(--acc-ink); }
+.ad-paper-options li.is-correct svg { color: var(--acc-soft); }
+.ad-qv-tool.is-danger:hover,
+.ad-qv-btn.is-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.45); color: #FCA5A5; }
+.ad-explain-q { color: var(--th-on-dark); }
+.ad-explain-answer { background: rgba(var(--acc-rgb), 0.1); color: var(--th-on-dark); }
+.ad-explain-answer svg { color: var(--acc-soft); }
+.ad-explain-label { color: var(--th-on-dark-2); }
+.ad-explain-body { background: var(--th-card-2); color: var(--th-on-dark-2); }
+.ad-qv-btn:not(.is-primary):not(.is-danger):hover:not(:disabled) { background: var(--th-card-2-hover); border-color: var(--th-border-strong); color: var(--th-on-dark); }
+.ad-qv-add { background: rgba(var(--acc-rgb), 0.08); border-color: rgba(var(--acc-rgb), 0.5); color: var(--acc-soft); }
+.ad-qv-add:hover:not(:disabled) { background: rgba(var(--acc-rgb), 0.16); }
+.ad-qv-tool:not(.is-danger):hover { background: rgba(var(--acc-rgb), 0.12); border-color: rgba(var(--acc-rgb), 0.5); color: var(--acc-soft); }
+
+/* Question form: correct option and difficulty selector */
+.ad-option.is-correct { background: rgba(var(--acc-rgb), 0.1); border-color: rgba(var(--acc-rgb), 0.55); }
+.ad-option.is-correct .ad-input { color: var(--th-on-dark); }
+.ad-option-tag { color: var(--acc-soft); }
+.ad-segmented { background: var(--th-card-sunk); }
+
+/* Admin menus (category card "…" menu, profile menu) */
+.ad-dropdown-head { border-color: var(--th-card-edge); }
+.ad-dropdown-item:hover,
+.ad-dropdown-item:focus-visible { background: var(--th-card-2-hover); color: var(--th-on-dark); }
+.ad-dropdown-item.is-danger:hover,
+.ad-dropdown-item.is-danger:focus-visible { background: rgba(239, 68, 68, 0.12); color: #FCA5A5; }
+.ad-icon-btn:hover:not(:disabled) { background: var(--th-card-2-hover); color: var(--th-on-dark); }
+.ad-icon-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.12); color: #FCA5A5; }
+.ad-time-chip { background: var(--th-card-2); border-color: var(--th-card-edge); color: var(--th-on-dark-2); }
+.ad-time-chip:hover { background: var(--th-card-2-hover); border-color: var(--th-border-strong); color: var(--th-on-dark); }
+.ad-time-chip.is-active { background: rgba(var(--acc-rgb), 0.14); border-color: rgba(var(--acc-rgb), 0.6); color: var(--acc-soft); }

@@ -380,7 +380,8 @@ export function ContextProvider({ children }) {
       if (stale()) return;
       if (data.questions) {
         dispatch({ type: "dataReceived", payload: data.questions, attemptId: data.attemptId });
-        dispatch({ type: "Start", payload: data.questions.length * SECONDS_PER_QUESTION })
+        // The server sets the time from the category's time per question
+        dispatch({ type: "Start", payload: data.totalTime ?? data.questions.length * SECONDS_PER_QUESTION })
       } else {
         dispatch({ type: "Error" });
       }

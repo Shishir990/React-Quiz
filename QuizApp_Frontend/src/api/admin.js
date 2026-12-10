@@ -39,4 +39,5 @@ export const getQuestionsApi = (category) => adminFetch(category ? `/questions?c
 export const createQuestionApi = (data) => adminFetch('/questions', { method: 'POST', body: data });
 export const updateQuestionApi = (id, data) => adminFetch(`/questions/${id}`, { method: 'PUT', body: data });
 export const deleteQuestionApi = (id) => adminFetch(`/questions/${id}`, { method: 'DELETE' });
+export const deleteCategoryQuestionsApi = (category) => adminFetch(`/questions?category=${category}`, { method: 'DELETE' });
 export const bulkCreateQuestionsApi = (questions) => adminFetch('/questions/bulk', { method: 'POST', body: { questions } });

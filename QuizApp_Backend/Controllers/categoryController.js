@@ -4,6 +4,7 @@ const Question = require('../Models/Question');
 const mongoose = require('mongoose');
 const serverError = require('../Utils/serverError');
 const inputError = require('../Utils/inputError');
+const { MIN_SECONDS_PER_QUESTION, MAX_SECONDS_PER_QUESTION } = require('../Utils/quizRules');
 
 exports.getAll = async (req, res) => {
   try {
@@ -59,13 +60,20 @@ function readCategory(body) {
   const name = String(body.name || '').trim();
   if (!name) return { error: 'Category name is required' };
   if (name.length > 60) return { error: 'Keep the name under 60 characters' };
-  return {
-    data: {
-      name,
-      description: String(body.description || '').trim(),
-      icon: String(body.icon || '').trim(),
-    },
+  const data = {
+    name,
+    description: String(body.description || '').trim(),
+    icon: String(body.icon || '').trim(),
   };
+  // Optional: left out, a new category gets the default and an edit keeps the current time
+  if (body.secondsPerQuestion !== undefined) {
+    const seconds = Number(body.secondsPerQuestion);
+    if (!Number.isInteger(seconds) || seconds < MIN_SECONDS_PER_QUESTION || seconds > MAX_SECONDS_PER_QUESTION) {
+      return { error: `Time per question must be a whole number of seconds from ${MIN_SECONDS_PER_QUESTION} to ${MAX_SECONDS_PER_QUESTION}` };
+    }
+    data.secondsPerQuestion = seconds;
+  }
+  return { data };
 }
 
 const duplicateName = (err) => err.code === 11000;

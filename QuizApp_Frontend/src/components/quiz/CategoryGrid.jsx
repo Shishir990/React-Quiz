@@ -19,10 +19,10 @@ function progressOf(cat, status, { progress, saved }) {
 function metaText(cat, status, { progress, saved }) {
   if (status === 'progress') {
     const s = saved[cat._id];
-    return `${s.answered}/${s.total || cat.questionCount} · ${estimateTime(cat.questionCount)}`;
+    return `${s.answered}/${s.total || cat.questionCount} · ${estimateTime(cat.questionCount, cat.secondsPerQuestion)}`;
   }
   if (status === 'done') return `Best ${progress[cat._id].best}%`;
-  if (status === 'new') return estimateTime(cat.questionCount);
+  if (status === 'new') return estimateTime(cat.questionCount, cat.secondsPerQuestion);
   return 'No questions yet';
 }
 

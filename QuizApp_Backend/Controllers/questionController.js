@@ -122,6 +122,19 @@ exports.remove = async (req, res) => {
   }
 };
 
+// DELETE /api/questions?category=<id>  removes every question in one category.
+// The category is required, so this can never empty the whole bank.
+exports.removeByCategory = async (req, res) => {
+  const { category } = req.query;
+  if (!mongoose.isValidObjectId(category)) return res.status(400).json({ message: 'Choose a category' });
+  try {
+    const { deletedCount } = await Question.deleteMany({ category });
+    res.json({ message: `${deletedCount} questions deleted`, deleted: deletedCount });
+  } catch (err) {
+    serverError(req, res, err);
+  }
+};
+
 exports.getQuizQuestions = async (req, res) => {
   try {
     const { categoryId } = req.params;
@@ -152,7 +165,9 @@ exports.getQuizQuestions = async (req, res) => {
     // in this category: the player chose to start over. Submitting scores against
     // this record, so the client can't pick its own questions or submit twice.
     const attemptId = new mongoose.Types.ObjectId();
-    const totalTime = questions.length * SECONDS_PER_QUESTION;
+    const category = await Category.findById(categoryId).select('secondsPerQuestion').lean();
+    const secondsPerQuestion = category?.secondsPerQuestion || SECONDS_PER_QUESTION;
+    const totalTime = questions.length * secondsPerQuestion;
     await QuizProgress.updateOne(
       { user: req.user._id, category: match.category },
       {
@@ -172,7 +187,7 @@ exports.getQuizQuestions = async (req, res) => {
       { upsert: true }
     );
 
-    res.json({ attemptId, count: questions.length, questions });
+    res.json({ attemptId, count: questions.length, secondsPerQuestion, totalTime, questions });
   } catch (err) {
     serverError(req, res, err);
   }
