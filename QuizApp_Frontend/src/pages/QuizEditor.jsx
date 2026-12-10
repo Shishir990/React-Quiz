@@ -1,17 +1,20 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import AppShell from '../components/layout/AppShell';
 import { Icon, Modal, ConfirmDialog, EmptyState } from '../components/ui';
 import { queryKeys, useUserQuiz } from '../api/queries';
 import { createUserQuizApi, updateUserQuizApi } from '../api/userQuizzes';
-import { QUIZ_LIMITS, blankQuestion, editorQuiz, quizPayload, quizProblem } from '../utils/userQuiz';
+import { QUIZ_LIMITS, blankQuestion, editorQuiz, quizPayload, quizProblem, questionProblem } from '../utils/userQuiz';
 import { OPTION_LETTERS } from '../utils/quiz';
 import { downloadFile, quizCSV } from '../utils/csv';
 import ImportCSV from '../components/builder/ImportCSV';
 import QuestionDialog from '../components/builder/QuestionDialog';
 import { MathText, QuestionFigure } from '../components/math';
 import '../styles/Dashboard.css';
+
+// The PDF reader is large: load it only when someone opens it
+const PdfImport = lazy(() => import('../components/admin/PdfImport'));
 import '../styles/Builder.css';
 import '../styles/Quiz.css';
 import '../styles/Admin.css';
@@ -49,6 +52,12 @@ function Frame({ title, children }) {
 const isBlank = (q) => !q.text.trim() && q.options.every((o) => !o.trim()) && !q.explanation.trim() && !q.image;
 
 // "friday-office_trivia.csv" -> "friday office trivia"
+// A question being read from a PDF, checked against the quiz's own rules
+const pdfQuestionProblem = (d) => {
+  const message = questionProblem({ text: d.text, options: d.options.map((o) => o.trim()).filter(Boolean), explanation: d.explanation });
+  return message && message.charAt(0).toUpperCase() + message.slice(1);
+};
+
 const titleFromFile = (name) => name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim().slice(0, QUIZ_LIMITS.TITLE);
 
 function Editor({ id, initial, startWithImport }) {
@@ -61,6 +70,7 @@ function Editor({ id, initial, startWithImport }) {
   const [paperView, setPaperView] = useState(false);
   const [showAnswers, setShowAnswers] = useState(true);
   const [importing, setImporting] = useState(startWithImport);
+  const [pdfImporting, setPdfImporting] = useState(false);
   // Dialogs: { index } to edit a question, { isNew: true } to add one
   const [editing, setEditing] = useState(null);
   // A new quiz opens on its title and description, unless it starts from a CSV
@@ -81,7 +91,7 @@ function Editor({ id, initial, startWithImport }) {
   const current = Math.min(index, Math.max(total - 1, 0));
   const question = questions[current];
   const full = total >= L.MAX_QUESTIONS;
-  const dialogOpen = editing || details || deleting || explaining || leaving;
+  const dialogOpen = editing || details || deleting || explaining || leaving || pdfImporting;
 
   // Warn before closing the tab with unsaved changes
   useEffect(() => {
@@ -169,6 +179,18 @@ function Editor({ id, initial, startWithImport }) {
     setNotice(`${added.length} ${added.length === 1 ? 'question' : 'questions'} added from ${fileName}. Check them, then save the quiz.`);
   };
 
+  // Questions from a PDF arrive with their figures uploaded and the answer as text
+  const importPdfQuestions = (list, { fileName }) => {
+    setPdfImporting(false);
+    importQuestions(list.map((q) => ({
+      text: q.text,
+      options: q.options,
+      correct: Math.max(0, q.options.indexOf(q.correctAnswer)),
+      explanation: q.explanation || '',
+      image: q.image || '',
+    })), { replace: false, fileName: fileName || 'PDF' });
+  };
+
   const exportQuestions = () => {
     const slug = (form.title.trim() || 'quiz').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'quiz';
     downloadFile(`${slug}.csv`, quizCSV(questions));
@@ -225,6 +247,10 @@ function Editor({ id, initial, startWithImport }) {
             <button type="button" className="ad-qv-btn" onClick={() => setImporting((v) => !v)} aria-expanded={importing} disabled={busy}>
               <Icon name="box" size={15} /> <span>Import CSV</span>
             </button>
+            <button type="button" className="ad-qv-btn" onClick={() => setPdfImporting(true)} disabled={busy || full}
+              title={full ? `Up to ${L.MAX_QUESTIONS} questions` : 'Read questions and figures from a PDF'}>
+              <Icon name="file" size={15} /> <span>Import PDF</span>
+            </button>
             <button type="button" className="ad-qv-btn" onClick={exportQuestions} disabled={busy || !total}>
               <Icon name="download" size={15} /> <span>Download CSV</span>
             </button>
@@ -276,10 +302,11 @@ function Editor({ id, initial, startWithImport }) {
 
           {!importing && total === 0 && (
             <div className="ad-qv-empty">
-              <EmptyState icon="✏️" title="No questions yet" text={`Add at least ${L.MIN_QUESTIONS} questions, write them one by one or import a CSV.`}
+              <EmptyState icon="✏️" title="No questions yet" text={`Add at least ${L.MIN_QUESTIONS} questions, write them one by one or import a CSV or PDF.`}
                 action={
                   <div className="ad-head-actions">
                     <button type="button" className="ad-btn" onClick={() => setImporting(true)}><Icon name="box" size={15} /> Import CSV</button>
+                    <button type="button" className="ad-btn" onClick={() => setPdfImporting(true)}><Icon name="file" size={15} /> Import PDF</button>
                     <button type="button" className="ad-btn ad-btn-primary" onClick={addQuestion}><Icon name="plus" size={15} /> Add question</button>
                   </div>
                 } />
@@ -431,6 +458,19 @@ function Editor({ id, initial, startWithImport }) {
           </button>
         </aside>
       </div>
+
+      {pdfImporting && (
+        <Suspense fallback={null}>
+          <PdfImport
+            title={`Import questions from a PDF into ${form.title.trim() || 'your quiz'}`}
+            withDifficulty={false}
+            check={pdfQuestionProblem}
+            limit={L.MAX_QUESTIONS - questions.filter((q) => !isBlank(q)).length}
+            onSave={importPdfQuestions}
+            onClose={() => setPdfImporting(false)}
+          />
+        </Suspense>
+      )}
 
       {editing && (
         <QuestionDialog

@@ -22,7 +22,7 @@ const LIVE_POINTS = [
   { icon: 'users', title: 'Host with a 5-letter code', text: 'Share the code or an invite link. Up to 10 players join from any device, or 50 with Premium.' },
   { icon: 'list', title: 'One at a time, or all at once', text: 'Reveal the answer after every question, or hand out the whole quiz like an exam with one timer.' },
   { icon: 'clock', title: 'Your timer', text: 'From 5 seconds a question to 3 hours for the whole game. Faster correct answers score more.' },
-  { icon: 'edit', title: 'Write your own quizzes', text: 'Build a quiz in the editor or import it from a spreadsheet (CSV), then host it for friends, a class or a team.' },
+  { icon: 'edit', title: 'Write your own quizzes', text: 'Build a quiz in the editor, import a spreadsheet (CSV), or turn a PDF question paper into a quiz, figures and maths included. Then host it for friends, a class or a team.' },
   { icon: 'results', title: 'Past games', text: 'Every game is kept: the final ranking, and a review of your answers next to what everyone else picked.' },
 ];
 
@@ -49,7 +49,7 @@ const PLANS = [
 ];
 
 const STEPS = [
-  { title: 'Pick a topic or write your own', text: 'Browse categories from history to science, or build a quiz in minutes and import questions from a spreadsheet.' },
+  { title: 'Pick a topic or write your own', text: 'Browse categories from history to science, or build a quiz in minutes from a spreadsheet or a PDF question paper.' },
   { title: 'Play solo or with friends', text: 'Answer against the clock on your own, or host a live game and share the code with your friends.' },
   { title: 'Review and improve', text: 'See every answer explained, how you ranked, and how you are trending over time.' },
 ];

@@ -83,8 +83,13 @@ async function cropFigure(canvas, box) {
 // Import questions from a PDF: draw a box around a question to read its text and
 // options, and a box around its figure to cut the figure out. Each question is
 // checked and corrected on the right before anything is saved.
-// onSave receives the finished questions (figures already uploaded, `image` = id).
-export default function PdfImport({ title = 'Import questions from a PDF', onSave, onClose }) {
+// onSave receives the finished questions (figures already uploaded, `image` = id)
+// and { fileName }.
+// Options for other places than the admin question bank:
+//   withDifficulty: show the easy / medium / hard choice (questions in a category have one)
+//   check(question): that place's own rules, as a reason the question can't be used, or null
+//   limit: how many more questions fit (the rest are left out)
+export default function PdfImport({ title = 'Import questions from a PDF', onSave, onClose, withDifficulty = true, check, limit = Infinity }) {
   const [file, setFile] = useState(null);       // { name, doc, task }
   const [loadError, setLoadError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -372,8 +377,11 @@ export default function PdfImport({ title = 'Import questions from a PDF', onSav
     correct: d.correct === i ? -1 : d.correct > i ? d.correct - 1 : d.correct,
   }));
 
-  const ready = drafts.filter((d) => !problemOf(d));
-  const unfinished = drafts.filter((d) => problemOf(d) && !isEmpty(d)).length;
+  const problemFor = (d) => problemOf(d) || check?.(d) || null;
+  const allReady = drafts.filter((d) => !problemFor(d));
+  const ready = allReady.slice(0, Math.max(0, limit));
+  const overLimit = allReady.length - ready.length;
+  const unfinished = drafts.filter((d) => problemFor(d) && !isEmpty(d)).length;
 
   const save = async () => {
     setSaveError('');
@@ -396,7 +404,7 @@ export default function PdfImport({ title = 'Import questions from a PDF', onSav
         out.push({ text: d.text.trim(), options: kept, correctAnswer, explanation: d.explanation.trim(), difficulty: d.difficulty, image });
       }
       setSaving(`Saving ${out.length} ${out.length === 1 ? 'question' : 'questions'}…`);
-      await onSave(out);
+      await onSave(out, { fileName: file?.name || '' });
     } catch (err) {
       setSaveError(err.message || 'Saving failed. Try again.');
       setSaving(null);
@@ -533,7 +541,7 @@ export default function PdfImport({ title = 'Import questions from a PDF', onSav
         <aside className="pi-side">
           <div className="pi-list" role="tablist" aria-label="Questions">
             {drafts.map((d, i) => {
-              const problem = problemOf(d);
+              const problem = problemFor(d);
               return (
                 <button
                   key={d.key}
@@ -631,7 +639,7 @@ export default function PdfImport({ title = 'Import questions from a PDF', onSav
               )}
             </fieldset>
 
-            <div className="ad-field">
+            {withDifficulty && <div className="ad-field">
               <span id="pi-diff">Difficulty</span>
               <div className="ad-segmented" role="radiogroup" aria-labelledby="pi-diff">
                 {DIFFICULTIES.map((d) => (
@@ -641,7 +649,7 @@ export default function PdfImport({ title = 'Import questions from a PDF', onSav
                   </button>
                 ))}
               </div>
-            </div>
+            </div>}
 
             <div className="ad-field">
               <span>Explanation <small>Optional</small></span>
@@ -661,6 +669,7 @@ export default function PdfImport({ title = 'Import questions from a PDF', onSav
             <p className="pi-count">
               <strong>{ready.length}</strong> ready
               {unfinished > 0 && <> · <span className="pi-todo">{unfinished} unfinished (left out)</span></>}
+              {overLimit > 0 && <> · <span className="pi-todo">{overLimit} more than fit (left out)</span></>}
             </p>
             <div className="pi-foot-btns">
               <button className="ad-btn" onClick={addDraft} disabled={!!saving}><Icon name="plus" size={14} /> Next question</button>
